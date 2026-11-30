@@ -3001,6 +3001,9 @@ function saveNotes(el){
 }
 document.addEventListener("input", ev=>{ if(ev.target.id!=="dayNotes") return; const st=$("#notesStatus"); if(st) st.textContent="Editando…"; clearTimeout(notesTimer); const el=ev.target; notesTimer=setTimeout(()=>saveNotes(el),800); });
 document.addEventListener("focusout", ev=>{ if(ev.target.id!=="dayNotes") return; clearTimeout(notesTimer); saveNotes(ev.target); if(needsRender && !formOpen){ needsRender=false; setTimeout(render,0); } });
+document.addEventListener("keydown", ev=>{ const ta=ev.target;
+  if (ev.key==="Enter" && (ev.altKey||ev.shiftKey) && ta && ta.tagName==="TEXTAREA"){ ev.preventDefault(); const a=ta.selectionStart, b=ta.selectionEnd; ta.value=ta.value.slice(0,a)+"\n"+ta.value.slice(b); ta.selectionStart=ta.selectionEnd=a+1; ta.dispatchEvent(new Event("input",{bubbles:true})); }
+}, true);
 document.addEventListener("keydown", ev=>{ if (ev.key==="Escape"){ if(bigOpen) closeBig(); if(valOpen) closeValidation(); if(formOpen) closeForm(); if(convOpen) closeConv(); } });
 
 fromHash();
