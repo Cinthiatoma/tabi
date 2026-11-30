@@ -1,0 +1,36 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tabi · importar dados</title>
+<meta name="robots" content="noindex">
+<style>body{font:16px -apple-system,system-ui,sans-serif;background:#FBF8FC;color:#1B1B1E;max-width:560px;margin:32px auto;padding:0 16px}h1{color:#071836;font-size:22px}
+label.pick{display:block;text-align:center;font-weight:600;background:#071836;color:#fff;border-radius:12px;padding:14px;cursor:pointer}
+#log{margin-top:18px;background:#fff;border:1px solid #C5C6CE;border-radius:12px;padding:12px;font-size:14px;white-space:pre-wrap;min-height:60px}.ok{color:#2F5D50;font-weight:700}.err{color:#AA361E;font-weight:700}</style></head><body>
+<h1>Tabi · importar dados</h1>
+<p>Escolha o arquivo <b>Tabi-copiar-dados.html</b> (ou um backup <b>.json</b> do Tabi). Os dados e os anexos vão para o Supabase. Faça uma vez só.</p>
+<label class="pick">Escolher arquivo<input type="file" id="f" accept=".html,.json,text/html,application/json" hidden></label>
+<div id="log"></div>
+<script>
+const URL="https://uwsvzalnzfcdvsddrjar.supabase.co", K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV3c3Z6YWxuemZjZHZzZGRyamFyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDM5NTcsImV4cCI6MjExMDUxOTk1N30.xXZrY8vxWrZOOZWFpCZvg8vGrjL2e7sWk-Zazu0f_cI", ID="japao-2027";
+const H={apikey:K, Authorization:"Bearer "+K};
+const log=(t,c)=>{ const d=document.createElement("div"); if(c) d.className=c; d.textContent=t; document.getElementById("log").appendChild(d); };
+function parse(txt){
+  const i=txt.indexOf("const SEED="); if(i>=0){ const j=txt.indexOf(";\nconst H=",i); return JSON.parse(txt.slice(i+11,j)); }
+  const o=JSON.parse(txt); return o.state?o:{state:o,files:[]};
+}
+document.getElementById("f").onchange=async e=>{
+  const file=e.target.files[0]; if(!file) return; document.getElementById("log").textContent="";
+  let S; try{ S=parse(await file.text()); }catch(err){ return log("✗ Não reconheci esse arquivo: "+err.message,"err"); }
+  if(!S.state||!S.state.data) return log("✗ O arquivo não tem os dados da viagem.","err");
+  log("Arquivo lido: "+(S.files||[]).length+" anexo(s). Enviando…");
+  try{
+    for (const f of (S.files||[])){
+      const bin=Uint8Array.from(atob(f.b64),c=>c.charCodeAt(0));
+      const r=await fetch(URL+"/storage/v1/object/anexos/"+f.id,{method:"POST",headers:{...H,"Content-Type":f.type,"x-upsert":"true"},body:bin});
+      log((r.ok?"✓ ":"✗ ")+"anexo "+f.id.slice(0,6)+" ("+Math.round(bin.length/1024)+" KB)"+(r.ok?"":" — "+(await r.text()).slice(0,160)), r.ok?"":"err");
+    }
+    const g=await fetch(URL+"/rest/v1/trips?id=eq."+ID+"&select=version",{headers:H}); const cur=(await g.json())[0];
+    const r=await fetch(URL+"/rest/v1/rpc/save_trip",{method:"POST",headers:{...H,"Content-Type":"application/json"},body:JSON.stringify({p_id:ID,p_data:S.state,p_version:cur?cur.version:0})});
+    const out=await r.json(); const ok=r.ok&&out&&out[0]&&out[0].ok;
+    log(ok?"✓ Dados da viagem copiados":"✗ Dados: "+JSON.stringify(out).slice(0,200), ok?"ok":"err");
+    if (ok) log("Pronto! Abra o Tabi: ./","ok");
+  }catch(err){ log("✗ Erro: "+err.message,"err"); }
+};
+</script></body></html>
