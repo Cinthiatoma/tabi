@@ -1194,6 +1194,10 @@ header h1 .tlogo{width:30px;height:24px;vertical-align:-4px;margin-right:6px;dis
 .welbrand{display:inline-flex;align-items:center;gap:8px}.welbrand .tlogo{width:40px;height:32px}
 header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sht{display:none}@media (max-width:430px){header .lgt{display:none}header .sht{display:inline}header .hcid{display:none}}
+.wm{font-weight:800;letter-spacing:.01em;white-space:nowrap}
+.wmi{position:relative;display:inline-block}
+.wmi i{position:absolute;left:50%;top:.02em;width:.3em;height:.3em;margin-left:-.15em;border-radius:50%;background:#E8693A}
+.welbrand .wm,.welbrand .wm span{opacity:1!important;font-weight:800!important;margin:0!important}.welbrand .wm{font-size:22px}
 </style>
 </head>
 <body>
@@ -2761,7 +2765,7 @@ function foodCityForm(cid){
 function renderHeader(){
   const T = {inicio:"Japão 2027", roteiro: roteiroMode==="comida"?"Guia Gastronômico":"Roteiro dia a dia", hoteis:"Reservas",
     gastos: "Despesas", pendencias:"Listas"};
-  const h=$("#htitle"); if(h){ if (current==="inicio") h.innerHTML = `${TABI_LOGO}<span class="brand">Tabi</span><span class="trip">Japão 2027</span>`; else h.innerHTML = TABI_LOGO + (current==="roteiro"&&roteiroMode==="comida" ? `<span class="htt lgt">Guia Gastronômico</span><span class="htt sht">Guia</span>` : `<span class="htt">${esc(T[current]||"")}</span>`); h.classList.toggle("tap", current==="inicio"); h.title = current==="inicio"?"Abrir boas-vindas":""; }
+  const h=$("#htitle"); if(h){ if (current==="inicio") h.innerHTML = `${TABI_LOGO}<span class="brand"><span class="wm">Tab<span class="wmi">ı<i></i></span></span></span><span class="trip">Japão 2027</span>`; else h.innerHTML = TABI_LOGO + (current==="roteiro"&&roteiroMode==="comida" ? `<span class="htt lgt">Guia Gastronômico</span><span class="htt sht">Guia</span>` : `<span class="htt">${esc(T[current]||"")}</span>`); h.classList.toggle("tap", current==="inicio"); h.title = current==="inicio"?"Abrir boas-vindas":""; }
   const allT=get("tasks").flatMap(g=>g.items), fl=get("flights");
   const emb = fl.map(f=>f.d).filter(okDate).concat([TRIP_START]).sort()[0], dd=daysUntil(emb);
   let a="";
@@ -2845,7 +2849,7 @@ function renderWelcome(){
   const nights=get("hotels").reduce((a,h)=>a+Math.max(0,(D(h.fim)-D(h.ini))/864e5),0), W=ckWho();
   const cities=[]; days.forEach(d=>{ if(!cities.includes(d.cidade)) cities.push(d.cidade); });
   $("#welPage").innerHTML = `<div class="welwrap">
-    <div class="welhero"><div class="weltop"><b class="welbrand">${TABI_LOGO}Tabi</b><span class="welbadge">${ddmm(emb)} → ${ddmm(last)}</span></div>
+    <div class="welhero"><div class="weltop"><b class="welbrand">${TABI_LOGO}<span class="wm">Tab<span class="wmi">ı<i></i></span></span></b><span class="welbadge">${ddmm(emb)} → ${ddmm(last)}</span></div>
       <svg class="welfuji" viewBox="0 0 320 90" aria-hidden="true"><path d="M0 90 L120 22 Q160 2 200 22 L320 90Z" fill="rgba(255,255,255,.10)"/><path d="M120 22 Q160 2 200 22 L182 34 L170 28 L160 36 L148 28 L138 34Z" fill="rgba(255,255,255,.55)"/></svg>
       <div class="welsub">${days.length} dias · ${Math.round(nights)} noites · ${W.length} viajantes</div><h2>Japão 2027</h2><div class="welsub2">Roteiro de Inverno no Japão</div></div>
     <div class="card list0">
