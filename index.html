@@ -1199,6 +1199,7 @@ header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wmi i{position:absolute;left:50%;top:.02em;width:.3em;height:.3em;margin-left:-.15em;border-radius:50%;background:#E8693A}
 .welbrand .wm,.welbrand .wm span{opacity:1!important;font-weight:800!important;margin:0!important}.welbrand .wm{font-size:22px}
 .pill.rst.reservado{background:#FDEBC8!important;color:#7A4B00!important}
+.rpay{margin:4px 0 0;font-size:13px;color:#7A4B00;display:flex;align-items:center;gap:4px}.rpay .mi{width:15px;height:15px}.rpay.urg{color:var(--tertiary);font-weight:600}
 </style>
 </head>
 <body>
@@ -1758,7 +1759,7 @@ function hotelForm(id){
     {type:"row", fields:[{k:"ini", label:"Check-in", type:"date", value:h?h.ini:"2027-01-19", req:true},{k:"fim", label:"Check-out", type:"date", value:h?h.fim:"2027-01-20", req:true}]},
     {type:"row", fields:[{k:"cin", label:"Hora check-in", type:"time", value:h?h.cin||"":""},{k:"cout", label:"Hora check-out", type:"time", value:h?h.cout||"":""}]},
     {type:"sec", label:"Reserva"},
-    {k:"st", label:"Status", type:"select", options:RST.map(r=>[r[0],r[1]]), value:h?hotelSt(h):"reservado"},
+    {type:"row", fields:[{k:"st", label:"Status", type:"select", options:RST.map(r=>[r[0],r[1]]), value:h?hotelSt(h):"reservado"},{k:"pagto", label:"Pagar até", type:"date", value:h?payDue(h):""}]},
     {type:"row", fields:[{k:"site", label:"Reservado em", value:h?h.site:"", list:["Booking","Agoda","IKYU","Hoshino Resorts","Airbnb","Direto"]},{k:"reserva", label:"Nº da reserva", value:h?h.reserva||"":""}]},
     {k:"link", label:"Link da minha reserva", type:"url", value:h?h.link:"", ph:"https://"},
     {k:"siteUrl", label:"Link do site (opcional)", type:"url", value:h?h.siteUrl:"", ph:"Automático p/ Booking, Agoda, IKYU, Hoshino"},
@@ -1776,17 +1777,20 @@ function hotelForm(id){
     const nid = id || newId("h-");
     mutate("hotels", arr=>{
       const i=arr.findIndex(x=>x.id===nid);
-      const it=Object.assign(i>=0?arr[i]:{id:nid},{nome:v.nome,cidade:v.cidade,ini:v.ini,fim:v.fim,st:v.st,quartos:parseInt(v.quartos)||1,site:v.site,siteUrl:v.siteUrl||undefined,link:v.link||undefined,obs:v.obs||undefined,anexos:parseAtt(v.anexos),reserva:v.reserva||undefined,tel:v.tel||undefined,cin:v.cin||undefined,cout:v.cout||undefined,endereco:v.endereco||undefined,enderecoJP:v.enderecoJP||undefined});
+      const it=Object.assign(i>=0?arr[i]:{id:nid},{nome:v.nome,cidade:v.cidade,ini:v.ini,fim:v.fim,st:v.st,pagto:okDate(v.pagto)?v.pagto:"",quartos:parseInt(v.quartos)||1,site:v.site,siteUrl:v.siteUrl||undefined,link:v.link||undefined,obs:v.obs||undefined,anexos:parseAtt(v.anexos),reserva:v.reserva||undefined,tel:v.tel||undefined,cin:v.cin||undefined,cout:v.cout||undefined,endereco:v.endereco||undefined,enderecoJP:v.enderecoJP||undefined});
       if (i<0) arr.push(it);
       arr.sort((a,b)=>a.ini.localeCompare(b.ini));
     });
+    { const hh=get("hotels").find(x=>x.id===nid); if (hh&&hh.exp) mutate("expenses", arr=>{ const e=arr.find(y=>y.id===hh.exp); if(e) e.vence=okDate(v.pagto)?v.pagto:undefined; }); }
   }, onDelete:h?()=>{ mutate("hotels", arr=>{ const i=arr.findIndex(x=>x.id===id); if(i>=0) arr.splice(i,1); }); }:null,
   deleteNote:"Os gastos desta hospedagem continuam na aba Gastos."});
 }
 
 function flightTask(f){ return f && f.task ? get("tasks").flatMap(g=>g.items).find(x=>x.id===f.task) : null; }
 function flightOk(f){ const tk=flightTask(f); return tk ? isDone(tk) : !!f.ok; }
-const RST = [["pendente","Pendente","Pendente"],["reservado","Reservado / pendente pagamento","Reservado · a pagar"],["comprado","Pago","Pago"]];
+const RST = [["pendente","Pendente","Pendente"],["reservado","Reservado · a pagar","Reservado · a pagar"],["comprado","Pago","Pago"]];
+function payDue(x){ const e=x.exp&&get("expenses").find(y=>y.id===x.exp); return (e&&okDate(e.vence)&&e.vence) || (okDate(x.pagto)?x.pagto:""); }
+function payLine(x, st){ const d=payDue(x); if(st!=="reservado"||!d) return ""; const n=daysUntil(d); return `<p class="rpay ${n<=7?"urg":""}">${mi("schedule")} Pagar até ${ddmm(d)}/${d.slice(0,4)}${n<0?" · atrasado":n===0?" · hoje":n<=7?` · em ${n} dia${n>1?"s":""}`:""}</p>`; }
 function hotelSt(h){ if (RST.some(r=>r[0]===h.st)) return h.st; const e=h.exp&&get("expenses").find(x=>x.id===h.exp); return e&&isPaid(e) ? "comprado" : "reservado"; }
 function flightSt(f){ if (RST.some(r=>r[0]===f.st)) return f.st; return flightOk(f) ? "comprado" : "pendente"; }
 const stPill = (st, attr) => `<button class="pill rst ${st}" ${attr} title="Toque para mudar o status">${RST.find(r=>r[0]===st)[2]}</button>`;
@@ -1806,7 +1810,7 @@ function flightForm(id, train){
     {type:"row", fields:[{k:"dep", label:"Saída", type:"time", value:f?f.dep:""},{k:"arr", label:"Chegada", type:"time", value:f?f.arr:""}]},
     {type:"sec", label:"Reserva"},
     {type:"row", fields:[{k:"num", label:"Nº do voo / trem", value:f?f.num:"", ph:"Ex.: KL 861"},{k:"loc", label:"Localizador", value:f?f.loc:""}]},
-    {k:"st", label:"Status", type:"select", options:RST.map(r=>[r[0],r[1]]), value:f?flightSt(f):"pendente"},
+    {type:"row", fields:[{k:"st", label:"Status", type:"select", options:RST.map(r=>[r[0],r[1]]), value:f?flightSt(f):"pendente"},{k:"pagto", label:"Pagar até", type:"date", value:f?payDue(f):""}]},
     {type:"sec", label:"Mais"},
     {k:"info", label:"Observação", type:"textarea", cls:"short", value:f?f.info:""},
     {k:"anexos", label:"Comprovantes (bilhete, cartão de embarque…)", type:"attach", value:f?f.anexos:[]},
@@ -1814,7 +1818,7 @@ function flightForm(id, train){
   ], onSave:v=>{
     if (!v.rota || !okDate(v.d)) return "Preencha trecho e data";
     const nid=id||newId("f-");
-    mutate("flights", arr=>{ const i=arr.findIndex(x=>x.id===nid); const it=Object.assign(i>=0?arr[i]:{id:nid},{rota:v.rota,d:v.d,num:v.num,ic:v.ic,dep:v.dep,arr:v.arr,loc:v.loc,info:v.info,st:v.st,ok:v.st!=="pendente",anexos:parseAtt(v.anexos)}); if(i<0) arr.push(it); arr.sort((a,b)=>(a.d+a.dep).localeCompare(b.d+b.dep)); });
+    mutate("flights", arr=>{ const i=arr.findIndex(x=>x.id===nid); const it=Object.assign(i>=0?arr[i]:{id:nid},{rota:v.rota,d:v.d,num:v.num,ic:v.ic,dep:v.dep,arr:v.arr,loc:v.loc,info:v.info,st:v.st,pagto:okDate(v.pagto)?v.pagto:"",ok:v.st!=="pendente",anexos:parseAtt(v.anexos)}); if(i<0) arr.push(it); arr.sort((a,b)=>(a.d+a.dep).localeCompare(b.d+b.dep)); });
     const tk=flightTask(get("flights").find(x=>x.id===nid)); if (tk) state.done[tk.id]=v.st!=="pendente"; save();
   }, onDelete:f?()=>mutate("flights", arr=>{ const i=arr.findIndex(x=>x.id===id); if(i>=0) arr.splice(i,1); }):null});
 }
@@ -2068,7 +2072,7 @@ function refreshVal(){ try{ renderHeader(); }catch(e){} if(!valOpen) return; try
 /* ===================== CÓPIA OFFLINE (HTML único) ===================== */
 function offlineHTML(){
   const e=esc, fl=get("flights").slice().sort((a,b)=>(a.d+(a.dep||"99")).localeCompare(b.d+(b.dep||"99"))), hs=get("hotels").slice().sort((a,b)=>a.ini.localeCompare(b.ini));
-  const ST={pendente:"Pendente",reservado:"Reservado / pendente pagamento",comprado:"Pago"};
+  const ST={pendente:"Pendente",reservado:"Reservado · a pagar",comprado:"Pago"};
   const now=new Date(), stamp=now.toLocaleDateString("pt-BR")+" "+now.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
   const open=get("tasks").flatMap(g=>g.items).filter(x=>!isDone(x)).sort((a,b)=>(a.due||"9").localeCompare(b.due||"9"));
   const css=`*{box-sizing:border-box}body{font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;color:#1B1B1E;background:#FBF8FC;margin:0;padding:16px;line-height:1.45;font-size:15px;max-width:640px;margin:auto}
@@ -2456,6 +2460,7 @@ function renderHoteis(){
     return `<article class="card rh" data-hotel="${esc(h.id)}" title="Toque para editar">
       <div class="rhh"><div class="grow"><h3>${esc(h.nome)}</h3><p>${ddmm(h.ini)} → ${ddmm(h.fim)} · ${esc(h.cidade)} (${n} diária${n!==1?"s":""})${(+h.quartos||1)>1?` · ${h.quartos} quartos`:""}</p></div>${stPill(hotelSt(h), `data-rst="h:${esc(h.id)}"`)}</div>
       ${h.cin||h.cout?`<p class="rhs">Check-in ${esc(h.cin||"—")} · Check-out ${esc(h.cout||"—")}</p>`:""}
+      ${payLine(h, hotelSt(h))}
       ${h.obs?`<p class="rho">Obs.: ${linkText(h.obs)}</p>`:""}
       ${links?`<p class="rhl">${links}</p>`:""}
       ${attChips(h.anexos)}
@@ -2467,7 +2472,7 @@ function renderHoteis(){
     const id = "j"+f0.id, open=!!jOpen[id];
     const tr=isTrain(f0), tic=tr?"train":air?"flight":"connecting_airports";
     return `<div class="vrow" data-jopen="${esc(id)}"><span class="evic">${mi(tic)}</span><div class="grow"><p class="vt">${air?air+" · ":!tr?"Voo interno · ":""}${esc(L.length>1||air?pts:f0.rota)}</p>
-      <p class="vsub">${ftime(f0.d,f0.dep)} → ${ftime(fl_.d===f0.d&&fl_.arr&&f0.dep&&fl_.arr<fl_.dep?iso(new Date(D(fl_.d).getTime()+864e5)):fl_.d, fl_.arr)}${f0.loc?" · "+esc(f0.loc):""}${f0.num&&L.length===1?" · "+esc(f0.num):""}</p>
+      <p class="vsub">${ftime(f0.d,f0.dep)} → ${ftime(fl_.d===f0.d&&fl_.arr&&f0.dep&&fl_.arr<fl_.dep?iso(new Date(D(fl_.d).getTime()+864e5)):fl_.d, fl_.arr)}${f0.loc?" · "+esc(f0.loc):""}${f0.num&&L.length===1?" · "+esc(f0.num):""}</p>${payLine(L.find(x=>payDue(x))||f0, stOfJ(L))}
       ${anx.length?`<span class="cok2">${mi("attach_file")}Comprovante OK</span>`:""}</div>${stPill(stOfJ(L), L.length>1?`data-rst="j:${L.map(l=>esc(l.id)).join(",")}"`:`data-rst="f:${esc(f0.id)}"`)}</div>
       ${open?`<div class="vlegs">${L.map(legRow).join("")}${f0.loc?`<div class="hact"><button class="mini" data-copy="${esc(f0.loc)}">${mi("content_copy")}${esc(f0.loc)}</button>${air?`<a class="mini" href="${KLM}" target="_blank" rel="noopener" data-stop="1">KLM ↗</a>`:""}</div>`:""}${attChips(anx)}</div>`:""}`; };
   $("#v-hoteis").innerHTML = head + `
