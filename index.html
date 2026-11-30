@@ -1200,6 +1200,7 @@ header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .welbrand .wm,.welbrand .wm span{opacity:1!important;font-weight:800!important;margin:0!important}.welbrand .wm{font-size:22px}
 .pill.rst.reservado{background:#FDEBC8!important;color:#7A4B00!important}
 .rpay{margin:4px 0 0;font-size:13px;color:#7A4B00;display:flex;align-items:center;gap:4px}.rpay .mi{width:15px;height:15px}.rpay.urg{color:var(--tertiary);font-weight:600}
+.rstcol{display:inline-flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}.rpt{font-size:12px;color:#7A4B00;white-space:nowrap;font-variant-numeric:tabular-nums}.rpt.urg{color:var(--tertiary);font-weight:600}
 </style>
 </head>
 <body>
@@ -1759,7 +1760,8 @@ function hotelForm(id){
     {type:"row", fields:[{k:"ini", label:"Check-in", type:"date", value:h?h.ini:"2027-01-19", req:true},{k:"fim", label:"Check-out", type:"date", value:h?h.fim:"2027-01-20", req:true}]},
     {type:"row", fields:[{k:"cin", label:"Hora check-in", type:"time", value:h?h.cin||"":""},{k:"cout", label:"Hora check-out", type:"time", value:h?h.cout||"":""}]},
     {type:"sec", label:"Reserva"},
-    {type:"row", fields:[{k:"st", label:"Status", type:"select", options:RST.map(r=>[r[0],r[1]]), value:h?hotelSt(h):"reservado"},{k:"pagto", label:"Pagar até", type:"date", value:h?payDue(h):""}]},
+    {k:"st", label:"Status", type:"select", options:RST.map(r=>[r[0],r[1]]), value:h?hotelSt(h):"reservado"},
+    {k:"pagto", label:"Pagar até", type:"date", value:h?payDue(h):""},
     {type:"row", fields:[{k:"site", label:"Reservado em", value:h?h.site:"", list:["Booking","Agoda","IKYU","Hoshino Resorts","Airbnb","Direto"]},{k:"reserva", label:"Nº da reserva", value:h?h.reserva||"":""}]},
     {k:"link", label:"Link da minha reserva", type:"url", value:h?h.link:"", ph:"https://"},
     {k:"siteUrl", label:"Link do site (opcional)", type:"url", value:h?h.siteUrl:"", ph:"Automático p/ Booking, Agoda, IKYU, Hoshino"},
@@ -1791,6 +1793,8 @@ function flightOk(f){ const tk=flightTask(f); return tk ? isDone(tk) : !!f.ok; }
 const RST = [["pendente","Pendente","Pendente"],["reservado","Reservado · a pagar","Reservado · a pagar"],["comprado","Pago","Pago"]];
 function payDue(x){ const e=x.exp&&get("expenses").find(y=>y.id===x.exp); return (e&&okDate(e.vence)&&e.vence) || (okDate(x.pagto)?x.pagto:""); }
 function payLine(x, st){ const d=payDue(x); if(st!=="reservado"||!d) return ""; const n=daysUntil(d); return `<p class="rpay ${n<=7?"urg":""}">${mi("schedule")} Pagar até ${ddmm(d)}/${d.slice(0,4)}${n<0?" · atrasado":n===0?" · hoje":n<=7?` · em ${n} dia${n>1?"s":""}`:""}</p>`; }
+function payTag(x, st){ const d=payDue(x); if(st!=="reservado"||!d) return ""; const n=daysUntil(d); return `<span class="rpt ${n<=7?"urg":""}">Pagar até ${ddmm(d)}/${d.slice(2,4)}</span>`; }
+const stCol = (pill, tag) => tag ? `<span class="rstcol">${pill}${tag}</span>` : pill;
 function hotelSt(h){ if (RST.some(r=>r[0]===h.st)) return h.st; const e=h.exp&&get("expenses").find(x=>x.id===h.exp); return e&&isPaid(e) ? "comprado" : "reservado"; }
 function flightSt(f){ if (RST.some(r=>r[0]===f.st)) return f.st; return flightOk(f) ? "comprado" : "pendente"; }
 const stPill = (st, attr) => `<button class="pill rst ${st}" ${attr} title="Toque para mudar o status">${RST.find(r=>r[0]===st)[2]}</button>`;
@@ -1810,7 +1814,8 @@ function flightForm(id, train){
     {type:"row", fields:[{k:"dep", label:"Saída", type:"time", value:f?f.dep:""},{k:"arr", label:"Chegada", type:"time", value:f?f.arr:""}]},
     {type:"sec", label:"Reserva"},
     {type:"row", fields:[{k:"num", label:"Nº do voo / trem", value:f?f.num:"", ph:"Ex.: KL 861"},{k:"loc", label:"Localizador", value:f?f.loc:""}]},
-    {type:"row", fields:[{k:"st", label:"Status", type:"select", options:RST.map(r=>[r[0],r[1]]), value:f?flightSt(f):"pendente"},{k:"pagto", label:"Pagar até", type:"date", value:f?payDue(f):""}]},
+    {k:"st", label:"Status", type:"select", options:RST.map(r=>[r[0],r[1]]), value:f?flightSt(f):"pendente"},
+    {k:"pagto", label:"Pagar até", type:"date", value:f?payDue(f):""},
     {type:"sec", label:"Mais"},
     {k:"info", label:"Observação", type:"textarea", cls:"short", value:f?f.info:""},
     {k:"anexos", label:"Comprovantes (bilhete, cartão de embarque…)", type:"attach", value:f?f.anexos:[]},
@@ -2458,9 +2463,8 @@ function renderHoteis(){
   const hotelCard = h => { const n=nights(h), su=siteUrl(h), rl=safeUrl(h.link), code=resCode(h), tel=telHref(h.tel), anx=(h.anexos||[]).length;
     const links=[su&&su!==rl?`<a href="${su}" target="_blank" rel="noopener" data-stop="1">${esc(h.site||"Site")} ↗</a>`:(h.site?`<span>${esc(h.site)}</span>`:""), rl?`<a href="${rl}" target="_blank" rel="noopener" data-stop="1">Minha reserva ↗</a>`:"", code?`<button class="lnk" data-copy="${esc(code)}">nº ${esc(code)}</button>`:""].filter(Boolean).join(" · ");
     return `<article class="card rh" data-hotel="${esc(h.id)}" title="Toque para editar">
-      <div class="rhh"><div class="grow"><h3>${esc(h.nome)}</h3><p>${ddmm(h.ini)} → ${ddmm(h.fim)} · ${esc(h.cidade)} (${n} diária${n!==1?"s":""})${(+h.quartos||1)>1?` · ${h.quartos} quartos`:""}</p></div>${stPill(hotelSt(h), `data-rst="h:${esc(h.id)}"`)}</div>
+      <div class="rhh"><div class="grow"><h3>${esc(h.nome)}</h3><p>${ddmm(h.ini)} → ${ddmm(h.fim)} · ${esc(h.cidade)} (${n} diária${n!==1?"s":""})${(+h.quartos||1)>1?` · ${h.quartos} quartos`:""}</p></div>${stCol(stPill(hotelSt(h), `data-rst="h:${esc(h.id)}"`), payTag(h, hotelSt(h)))}</div>
       ${h.cin||h.cout?`<p class="rhs">Check-in ${esc(h.cin||"—")} · Check-out ${esc(h.cout||"—")}</p>`:""}
-      ${payLine(h, hotelSt(h))}
       ${h.obs?`<p class="rho">Obs.: ${linkText(h.obs)}</p>`:""}
       ${links?`<p class="rhl">${links}</p>`:""}
       ${attChips(h.anexos)}
@@ -2472,8 +2476,8 @@ function renderHoteis(){
     const id = "j"+f0.id, open=!!jOpen[id];
     const tr=isTrain(f0), tic=tr?"train":air?"flight":"connecting_airports";
     return `<div class="vrow" data-jopen="${esc(id)}"><span class="evic">${mi(tic)}</span><div class="grow"><p class="vt">${air?air+" · ":!tr?"Voo interno · ":""}${esc(L.length>1||air?pts:f0.rota)}</p>
-      <p class="vsub">${ftime(f0.d,f0.dep)} → ${ftime(fl_.d===f0.d&&fl_.arr&&f0.dep&&fl_.arr<fl_.dep?iso(new Date(D(fl_.d).getTime()+864e5)):fl_.d, fl_.arr)}${f0.loc?" · "+esc(f0.loc):""}${f0.num&&L.length===1?" · "+esc(f0.num):""}</p>${payLine(L.find(x=>payDue(x))||f0, stOfJ(L))}
-      ${anx.length?`<span class="cok2">${mi("attach_file")}Comprovante OK</span>`:""}</div>${stPill(stOfJ(L), L.length>1?`data-rst="j:${L.map(l=>esc(l.id)).join(",")}"`:`data-rst="f:${esc(f0.id)}"`)}</div>
+      <p class="vsub">${ftime(f0.d,f0.dep)} → ${ftime(fl_.d===f0.d&&fl_.arr&&f0.dep&&fl_.arr<fl_.dep?iso(new Date(D(fl_.d).getTime()+864e5)):fl_.d, fl_.arr)}${f0.loc?" · "+esc(f0.loc):""}${f0.num&&L.length===1?" · "+esc(f0.num):""}</p>
+      ${anx.length?`<span class="cok2">${mi("attach_file")}Comprovante OK</span>`:""}</div>${stCol(stPill(stOfJ(L), L.length>1?`data-rst="j:${L.map(l=>esc(l.id)).join(",")}"`:`data-rst="f:${esc(f0.id)}"`), payTag(L.find(x=>payDue(x))||f0, stOfJ(L)))}</div>
       ${open?`<div class="vlegs">${L.map(legRow).join("")}${f0.loc?`<div class="hact"><button class="mini" data-copy="${esc(f0.loc)}">${mi("content_copy")}${esc(f0.loc)}</button>${air?`<a class="mini" href="${KLM}" target="_blank" rel="noopener" data-stop="1">KLM ↗</a>`:""}</div>`:""}${attChips(anx)}</div>`:""}`; };
   $("#v-hoteis").innerHTML = head + `
     <div class="h2">Hospedagens<span class="sp"></span><span class="hint2">Toque no status para alterar</span></div>
