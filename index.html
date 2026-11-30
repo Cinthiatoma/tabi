@@ -2981,7 +2981,7 @@ document.addEventListener("click", ev=>{
   if (ds.fcityedit) return foodCityForm(ds.fcityedit==="new"?null:ds.fcityedit);
   if (ds.act){ const [di,ai]=ds.act.split(":"); return actForm(+di, ai==="new"?null:+ai); }
   if (ds.task){
-    if (!ev.target.closest(".box")){ if (ev.target.closest(".lbl")) return taskForm(ds.task); return; } // conclui só na caixinha; texto abre a edição
+    if (!ev.target.closest(".box")){ if (ev.target.closest(".lbl,.grow")) return taskForm(ds.task); return; } // conclui só na caixinha; texto abre a edição
     const t = get("tasks").flatMap(g=>g.items).find(x=>x.id===ds.task); if(!t) return;
     state.done[t.id] = !isDone(t); save(); renderPendencias(); toast(state.done[t.id]?"Concluída ✓":"Reaberta"); return;
   }
