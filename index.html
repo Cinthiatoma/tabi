@@ -2471,7 +2471,7 @@ function renderHoteis(){
       ${h.obs?`<p class="rho">Obs.: ${linkText(h.obs)}</p>`:""}
       ${links?`<p class="rhl">${links}</p>`:""}
       ${attChips(h.anexos)}
-      <div class="rhf"><div class="btns">${h.enderecoJP||h.endereco?`<button class="ob" data-taxi="${esc(h.id)}">${mi("content_copy")}Taxista</button>`:""}${tel?`<a class="ob" href="${tel}" data-stop="1">${mi("call")}Ligar</a>`:""}<a class="ob" href="${mapUrl(h.endereco||h.nome, h.cidade)}" target="_blank" rel="noopener" data-stop="1">${mi("map")}Mapa</a><a class="ob" href="${dirUrl(h.endereco||h.nome, h.cidade)}" target="_blank" rel="noopener" data-stop="1">${mi("directions")}Rota</a></div>${anx?`<span class="cok2">${mi("attach_file")}Comprovante OK</span>`:""}</div>
+      <div class="rhf"><div class="btns">${h.enderecoJP||h.endereco?`<button class="ob" data-taxi="${esc(h.id)}">${mi("content_copy")}Taxista</button>`:""}<a class="ob" href="${mapUrl(h.endereco||h.nome, h.cidade)}" target="_blank" rel="noopener" data-stop="1">${mi("map")}Mapa</a><a class="ob" href="${dirUrl(h.endereco||h.nome, h.cidade)}" target="_blank" rel="noopener" data-stop="1">${mi("directions")}Rota</a></div>${anx?`<span class="cok2">${mi("attach_file")}Comprovante OK</span>`:""}</div>
     </article>`; };
   const ftime = (d,t) => `${ddmm(d)}${t?" · "+esc(t):""}`;
   const jRow = (J,k) => { const L=J.legs, f0=L[0], fl_=L[L.length-1], anx=anxOf(L), air=/^KL/i.test(f0.num||"")?"KLM":"";
