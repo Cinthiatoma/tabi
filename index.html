@@ -1202,6 +1202,8 @@ header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill.rst.reservado{background:#FDEBC8!important;color:#7A4B00!important}
 .rpay{margin:4px 0 0;font-size:13px;color:#7A4B00;display:flex;align-items:center;gap:4px}.rpay .mi{width:15px;height:15px}.rpay.urg{color:var(--tertiary);font-weight:600}
 .rstcol{display:inline-flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}.rpt{font-size:12px;color:#7A4B00;white-space:nowrap;font-variant-numeric:tabular-nums}.rpt.urg{color:var(--tertiary);font-weight:600}
+.actaddrow{border-top:1px solid var(--outline-v);margin:8px 0 14px;padding-top:12px}
+.actadd{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 16px;border-radius:9999px;border:1px solid var(--outline-v);background:var(--s-lowest);color:var(--primary);font:600 15px var(--font);cursor:pointer}.actadd .mi{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -2400,7 +2402,7 @@ function renderRoteiro(){
       <ul class="tl">${(d.tl||[]).map(([hr,a,s,loc],ai)=>{ const k=actKey(d.d,a), dn=!!state.done[k], pl=loc==="-"?"":(loc||actPlace(a));
         return `<li class="${dn?"adone":""} ${ai===nowIdx?"now":""}" data-act="${dayIdx}:${ai}"><div class="t">${esc(hr)||"·"}</div><div class="a">${withYen(esc(a))}${s?`<small>${withYen(linkText(s))}</small>`:""}</div>
         <div class="tlact">${pl?(()=>{ const cc=loc&&/,|japan|jap[aã]o|\d/i.test(loc)?"":d.cidade; return `<a class="maplink" href="${mapUrl(pl,cc)}" target="_blank" rel="noopener" data-stop="1" title="Mapa">${mi("map")}</a><a class="maplink" href="${dirUrl(pl,cc)}" target="_blank" rel="noopener" data-stop="1" title="Rota">${mi("directions")}</a>`; })():""}${duringTrip()?`<button class="actchk ${dn?"on":""}" data-actdone="${esc(k)}" title="Marcar como feito" aria-label="Feito">${dn?"✓":""}</button>`:""}</div></li>`; }).join("")}</ul>
-      <button class="linkadd" data-act="${dayIdx}:new">+ atividade</button>
+      <div class="actaddrow"><button class="actadd" data-act="${dayIdx}:new">${mi("add")} Atividade</button></div>
       ${d.comer?`<div class="eat"><b>🍡 Experimentar:</b> ${esc(d.comer)}</div>`:""}
       ${d.lugares&&d.lugares.length?`<div class="blk" style="margin-top:12px"><h4>Onde comer</h4><ul>${d.lugares.map(([n,w])=>`<li><b>${esc(n)}</b>${w?" — "+esc(w):""} <a href="${mapUrl(n, d.cidade)}" target="_blank" rel="noopener" data-stop="1">${mi("map")}</a></li>`).join("")}</ul></div>`:""}
       ${d.lista&&d.lista.length?`<div class="blk" style="margin-top:12px"><h4>Prioridades de compra</h4><div class="dish">${d.lista.map(x=>`<span>${esc(x)}</span>`).join("")}</div></div>`:""}
