@@ -1221,6 +1221,23 @@ header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .swr{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}
 @media (max-width:380px){.swrow{flex-wrap:wrap;row-gap:6px}.swrow .grow{flex:1 1 calc(100% - 50px)}.swr{flex:1 1 100%;flex-direction:row;align-items:center;justify-content:flex-start;margin-left:46px;gap:8px}}
 header button.hbadge2{cursor:pointer;font:inherit}
+.wit{display:flex;gap:12px;padding:12px 14px;border-top:1px solid var(--outline-v);align-items:center;cursor:pointer}.wit:first-child{border-top:0}
+.wic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:0 0 40px}.wic .mi{width:21px;height:21px}
+.wic.tk{background:#FFDAD3;color:#640D00}.wic.bp{background:var(--primary);color:#fff}.wic.dc{background:var(--s-mid);color:var(--primary)}
+.wit b{display:block;font-size:15px}.wit small{font-size:12.5px;color:var(--on-surface-v)}
+.wav{display:flex;gap:4px;margin-top:6px}.wav i{font-style:normal;width:22px;height:22px;border-radius:99px;display:grid;place-items:center;font-size:10px;font-weight:700;color:#fff;background:var(--secondary)}.wav i.no{background:var(--s-low);color:#9a9ba3;border:1px dashed var(--outline-v)}
+.wpl{font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;white-space:nowrap}.wpl.ok{background:var(--secondary-c);color:var(--on-secondary-c)}.wpl.pe{background:#FFDAD3;color:#640D00}
+.wit .chev .mi{width:20px;height:20px;color:var(--on-surface-v)}
+.wgh{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--on-surface-v);margin:16px 2px 8px;background:none;border:0;padding:0;font-family:var(--font);cursor:default}
+.wgh.today{color:var(--accent)}.wtoday{border:2px solid var(--accent)!important}.wused{cursor:pointer}.wold{opacity:.65}
+.wfab{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:3;display:flex;align-items:center;gap:6px;background:var(--accent);color:#fff;border:0;border-radius:99px;padding:12px 18px;font:600 15px var(--font);box-shadow:0 6px 16px rgba(7,24,54,.25);cursor:pointer}.wfab .mi{width:20px;height:20px}
+.wopen{display:inline-flex;align-items:center;gap:5px;color:var(--primary);font-weight:600;text-decoration:underline;font-size:14px;min-width:0;max-width:100%}.wopen span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wopen .mi{width:18px;height:18px}
+.wwho{margin-top:6px;font:13px var(--font);padding:5px 8px;border:1px solid var(--outline-v);border-radius:8px;background:#fff;max-width:100%}
+.ckav.nwho{background:var(--s-mid);color:var(--on-surface-v)}
+.wup{display:flex!important;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:12px;cursor:pointer}.wup .mi{width:18px;height:18px}
+.wday{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.tkl{display:inline-flex;align-items:center;gap:6px;font:600 13px var(--font);color:#640D00;background:#FFDAD3;border:0;border-radius:99px;padding:7px 12px;cursor:pointer}.tkl .mi{width:16px;height:16px}
+.overlay{z-index:70!important}#ov-form{z-index:76!important}#toast,.toast{z-index:95!important}
 </style>
 </head>
 <body>
@@ -1232,6 +1249,7 @@ header button.hbadge2{cursor:pointer;font:inherit}
     <button class="hbtn" id="searchBtn" aria-label="Buscar" title="Buscar"><svg class="mi" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"></path></svg></button>
   </div>
 </header>
+<div id="walPage" class="fpage" role="dialog" aria-label="Carteira"></div>
 <div id="ckPage" class="fpage" role="dialog" aria-label="Check-ins"></div>
 <div id="welPage" class="fpage wel" role="dialog" aria-label="Boas-vindas"></div>
 
@@ -1476,7 +1494,7 @@ const FOOD = [
 ];
 const CITY_COLORS = [["#26365a","Índigo"],["#b8392b","Vermelho"],["#4f6a26","Matcha"],["#8f6216","Dourado"],["#3f5878","Azul-ardósia"],["#2f6f86","Azul-petróleo"],["#6b3f6e","Ameixa"]];
 
-const DEF = {tasks:TASKS, expenses:EXPENSES, hotels:HOTELS, days:DAYS, pack:PACK, flights:FLIGHTS, food:FOOD, compras:[], budget:[], review:[], dismiss:[], checkins:[]};
+const DEF = {tasks:TASKS, expenses:EXPENSES, hotels:HOTELS, days:DAYS, pack:PACK, flights:FLIGHTS, food:FOOD, compras:[], budget:[], review:[], dismiss:[], checkins:[], wallet:[]};
 
 /* ===================== ESTADO (compartilhado) ===================== */
 function norm(d){ d=d||{}; const data={};
@@ -2397,7 +2415,7 @@ function renderInicio(){
         <span class="fl">${LB.map(l=>`<span>${l}</span>`).join("")}</span></button>`; })()}
     ${hero}
     <div class="kcards">
-      <button class="kcard ckcard" data-ckopen="1"><span class="kl">Check-ins <i class="ki">${mi("qr_code_2")}</i></span><b>Cartões de embarque</b></button>
+      ${walCard()}
       <button class="kcard" data-tab="pendencias" data-lm="pend"><span class="kl">Pendências <i class="ki acc">${mi("priority_high")}</i></span><b>${openT.length} abertas</b><small>${impN} prioritárias</small></button>
     </div>
     <div class="h2">Resumo da rota <span class="chipn">${Math.round(nights)} noites</span><span class="sp"></span><button class="linkbtn seeall rnd" data-tab="roteiro" aria-label="Ver roteiro" title="Ver roteiro">${mi("arrow_forward")}</button></div>
@@ -2463,6 +2481,7 @@ function renderRoteiro(){
     <div class="daychips" id="daychips">${days.map((x,i)=>`<div class="chip ${i===dayIdx?"active":""} ${x.d===t?"is-today":""} ${isSwapDay(x.d)?"swap":""}" data-day="${i}"><span>${wd(x.d)}</span><b>${x.d.slice(8,10)}</b><span class="cty">${esc(x.cidade)}</span></div>`).join("")}</div>
     ${days.some(x=>isSwapDay(x.d))?`<div class="swleg"><i></i> Dia com troca de hotel</div>`:""}
     ${swapCard(d, days[dayIdx-1])}
+    ${(()=>{ const ws=walItems().filter(x=>x.kind!=="emb"&&x.d===d.d); return ws.length?`<div class="wday">${ws.map(x=>`<button class="tkl" data-walgo="${esc(x.id)}">${mi(WAL_T[x.kind][1])} ${esc(x.t)}${x.nfiles?` (${x.nfiles})`:""} · Carteira</button>`).join("")}</div>`:""; })()}
     ${(()=>{ const fc=get("food").find(c=>nrm(c.c)===nrm(d.cidade)) || get("food").find(c=>nrm(d.cidade).includes(nrm(c.c))); if(!fc) return "";
       const hoje=(fc.onde||[]).filter(o=>o.d===d.d).map(o=>o.n), np=(fc.pratos||[]).filter(x=>!tasted(x.id)).length, nl=(fc.onde||[]).length;
       return `<button class="card shortcut guiac" data-guiacity="${esc(fc.id)}"><span class="sc-ic">${mi("restaurant")}</span><span class="grow"><b>Guia Gastronômico · ${esc(fc.c)}</b><small>${hoje.length?(d.d===t?"Hoje: ":"Neste dia: ")+hoje.map(esc).join(", "):`${nl} ${nl===1?"lugar":"lugares"} e ${np} ${np===1?"prato":"pratos"} para provar`}</small></span><span class="muted">${mi("chevron_right")}</span></button>`; })()}
@@ -2870,6 +2889,7 @@ function render(){
   ({inicio:renderInicio, roteiro:renderRoteiro, hoteis:renderHoteis, gastos:renderGastos, pendencias:renderPendencias})[current]();
   renderHeader();
   if (ckOpen) renderCk();
+  if (walOpen) renderWal();
   if (welOpen) renderWelcome();
 }
 
@@ -2878,6 +2898,118 @@ function fromHash(){ let h=location.hash.slice(1); if(h==="comida"){ h="roteiro"
 window.addEventListener("hashchange", ()=>{ fromHash(); window.scrollTo(0,0); });
 
 
+
+/* ================= Carteira: ingressos, embarques e documentos ================= */
+let walOpen=false, walSel=null, walFilter="todos", walUsedOpen=false;
+const WAL_T = {ingresso:["Ingresso","confirmation_number","tk"], doc:["Documento","description","dc"], emb:["Embarque","flight","bp"]};
+const walWhoShort = w => w==="Júnior"?"Jr":w[0];
+function walItems(){
+  const out = get("wallet").map(x=>({...x, kind:x.tipo==="doc"?"doc":"ingresso"}));
+  ckLegs().forEach(l=>{ const W=ckWho(); out.push({id:"emb:"+l.id, kind:"emb", t:l.rota, d:l.d, h:l.dep||"", sub:[l.lab, l.nums].filter(Boolean).join(" · "), leg:l.id,
+    who:W.filter(w=>ckFiles(l.id,w).length), nfiles:W.reduce((a,w)=>a+ckFiles(l.id,w).length,0) }); });
+  return out.map(x=>{ if(x.kind!=="emb"){ const fs=(x.files||[]).filter(a=>attUrl(a)); x.nfiles=fs.length; x.who=[...new Set(fs.map(a=>a.who).filter(Boolean))]; } return x; })
+    .sort((a,b)=>((a.d||"9999")+(a.h||"")).localeCompare((b.d||"9999")+(b.h||"")));
+}
+function walCard(){
+  const td=iso(today()), it=walItems(), hoje=it.filter(x=>x.d===td), next=it.find(x=>(x.d||"9999")>td);
+  const sub = hoje.length ? `<small class="ok" style="color:var(--accent);font-weight:600">Hoje: ${esc(hoje.map(x=>x.t).join(", "))}</small>` : next ? `<small>Próximo: ${esc(WAL_T[next.kind][0])} · ${ddmm(next.d)}</small>` : "";
+  return `<button class="kcard ckcard" data-walopen="1"><span class="kl">Carteira <i class="ki">${mi("confirmation_number")}</i></span><b>Ingressos e embarques</b>${sub}</button>`;
+}
+function openWal(sel){ walOpen=true; walSel=sel||null; document.body.classList.add("noscroll"); $("#walPage").classList.add("open"); renderWal(); $("#walPage").scrollTop=0; }
+function closeWal(){ if(walSel){ walSel=null; renderWal(); return; } walOpen=false; document.body.classList.remove("noscroll"); $("#walPage").classList.remove("open"); render(); }
+function walRow(x){
+  const [lab,ic,cls]=WAL_T[x.kind], W=ckWho(), perPerson = x.kind!=="doc";
+  const av = perPerson ? `<span class="wav">${W.map(w=>`<i class="${x.who.includes(w)?"":"no"}">${esc(walWhoShort(w))}</i>`).join("")}</span>` : "";
+  const tag = x.nfiles ? (perPerson && x.who.length<W.length && x.kind==="emb" ? `<span class="wpl pe">${x.who.length}/${W.length}</span>` : `<span class="wpl ok">${x.nfiles} ${x.nfiles===1?"arquivo":"arquivos"}</span>`) : `<span class="wpl pe">Falta</span>`;
+  return `<div class="wit" data-walitem="${esc(x.id)}"><span class="wic ${cls}">${mi(ic)}</span><div class="grow"><b>${esc(x.t||"Sem nome")}</b><small>${esc(lab)}${x.d?" · "+wd(x.d)+" "+ddmm(x.d):""}${x.h?" · "+esc(x.h):""}${x.sub?" · "+esc(x.sub):""}</small>${av}</div>${tag}<span class="chev">${mi("chevron_right")}</span></div>`;
+}
+function renderWal(){
+  const pg=$("#walPage"); if(!pg) return;
+  if (walSel) return renderWalItem();
+  const td=iso(today()); let it=walItems();
+  if (walFilter!=="todos") it=it.filter(x=>x.kind===walFilter);
+  const hoje=it.filter(x=>x.d===td), prox=it.filter(x=>!x.d||x.d>td), used=it.filter(x=>x.d&&x.d<td);
+  const grp=(lab,arr,cls)=>arr.length?`<div class="wgh ${cls||""}">${lab}</div><div class="card list0 ${cls==="today"?"wtoday":""}">${arr.map(walRow).join("")}</div>`:"";
+  pg.innerHTML = `<div class="ckhead"><button class="ckback" data-walclose="1" aria-label="Voltar">${mi("arrow_back")}</button><h2>Carteira</h2><span class="hbadge2">${walItems().length} itens</span></div>
+  <div class="ckbody">
+    <div class="ckchips">${[["todos","Todos"],["ingresso","Ingressos"],["emb","Embarque"],["doc","Documentos"]].map(([k,l])=>`<button class="${walFilter===k?"on":""}" data-walf="${k}">${l}</button>`).join("")}</div>
+    ${it.length?"":`<p class="hsub">Nada aqui ainda. Toque em “Adicionar” para guardar um ingresso ou documento.</p>`}
+    ${grp("Hoje · "+wd(td)+" "+ddmm(td), hoje, "today")}${grp("Próximos", prox)}
+    ${used.length?`<button class="wgh wused" data-walused="1">Já usados (${used.length}) <span class="xchev ${walUsedOpen?"up":""}">${mi("expand_more")}</span></button>${walUsedOpen?`<div class="card list0 wold">${used.map(walRow).join("")}</div>`:""}`:""}
+    <div style="height:70px"></div>
+  </div><button class="wfab" data-waladd="1">${mi("add")} Adicionar</button>`;
+}
+function renderWalItem(){
+  const x=get("wallet").find(y=>y.id===walSel); if(!x){ walSel=null; return renderWal(); }
+  const W=ckWho(), fs=(x.files||[]).filter(a=>attUrl(a)), [lab,ic,cls]=WAL_T[x.tipo==="doc"?"doc":"ingresso"];
+  $("#walPage").innerHTML = `<div class="ckhead"><button class="ckback" data-walclose="1" aria-label="Voltar">${mi("arrow_back")}</button><h2>${esc(x.t||"Sem nome")}</h2><button class="ckback" data-waledit="${esc(x.id)}" aria-label="Editar">${mi("edit")}</button></div>
+  <div class="ckbody">
+    <div class="card ckleg"><span class="wic ${cls}">${mi(ic)}</span><div class="grow"><b>${esc(lab)}${x.d?" · "+wd(x.d)+" "+ddmm(x.d)+"/"+x.d.slice(0,4):""}</b><small>${x.h?"Horário: "+esc(x.h):"Sem horário"}${x.d?" · ligado ao roteiro do dia":""}</small></div></div>
+    <div class="h2">Arquivos (${fs.length}) <span class="sp"></span><small class="muted">PDF ou imagem</small></div>
+    <div class="card list0">${fs.length?fs.map(a=>{ const j=(x.files||[]).indexOf(a); return `<div class="ckrow"><span class="ckav c${Math.max(0,W.indexOf(a.who))%4} ${a.who?"":"nwho"}">${esc(a.who?walWhoShort(a.who):"?")}</span><div class="grow">
+      <a class="wopen" href="${attUrl(a)}" target="_blank" rel="noopener" data-stop="1">${mi(/pdf/i.test(a.type||"")?"description":"image")}<span>${esc(a.name||"arquivo")}</span></a>
+      <select class="wwho" data-walwho="${esc(x.id)}|${j}"><option value="">De quem? (toda a família)</option>${W.map(w=>`<option ${a.who===w?"selected":""}>${esc(w)}</option>`).join("")}</select></div>
+      <button class="ckdel" data-waldel="${esc(x.id)}|${j}" aria-label="Excluir">${mi("delete")}</button></div>`; }).join(""):`<div class="ckrow"><small class="muted">Nenhum arquivo ainda.</small></div>`}</div>
+    <label class="btn pri wup">${mi("upload_file")} Anexar arquivo<input type="file" class="walfile" data-wal="${esc(x.id)}" accept="image/png,image/jpeg,image/gif,image/webp,application/pdf" multiple hidden></label>
+    <p class="hsub" style="margin-top:12px">Dica: escolha “De quem” em cada arquivo para saber qual ingresso é de cada pessoa.</p>
+  </div>`;
+}
+function walForm(id){
+  const x=id?get("wallet").find(y=>y.id===id):null;
+  openForm({title:x?"Editar item da Carteira":"Novo item da Carteira", fields:[
+    {k:"tipo", label:"Tipo", type:"select", options:[["ingresso","Ingresso"],["doc","Documento (bilhete, voucher, seguro…)"]], value:x?x.tipo:"ingresso"},
+    {k:"t", label:"Nome", value:x?x.t:"", req:true, ph:"Ex.: teamLab Planets"},
+    {type:"row", fields:[{k:"d", label:"Data", type:"date", value:x?x.d||"":""},{k:"h", label:"Horário", value:x?x.h||"":"", ph:"Ex.: 9h30"}]},
+    {type:"hint", text:"Com data, o item aparece também no dia do Roteiro. Os arquivos você anexa logo depois de salvar."}
+  ], onSave:v=>{ if(!v.t) return "Dê um nome";
+    const nid=id||newId("w-");
+    mutate("wallet", arr=>{ const i=arr.findIndex(y=>y.id===nid); const it=Object.assign(i>=0?arr[i]:{id:nid,files:[]},{tipo:v.tipo,t:v.t,d:okDate(v.d)?v.d:undefined,h:(v.h||"").trim()||undefined}); if(i<0) arr.push(it); });
+    setTimeout(()=>openWal(nid),0);
+  }, onDelete:x?()=>{ mutate("wallet", arr=>{ const i=arr.findIndex(y=>y.id===id); if(i>=0) arr.splice(i,1); }); walSel=null; if(walOpen) renderWal(); }:null,
+  deleteNote:x?"Os arquivos deste item também saem da Carteira.":""});
+}
+function walMigrate(){
+  // uma vez: leva os ingressos da USJ (anexos do dia 23/01) e o bilhete da KLM para a Carteira
+  if (!dbRef || readOnly || get("wallet").length) return;
+  const USJ=["c600d7cea77366a5ff78664e2648bbde","2b9983e70f7a8b18973e530715376ea5","706413ff93ccee44c2d2682be683f4e8","baa4af300932e61921446c6d0230bfb8"];
+  const days=get("days"), di=days.findIndex(d=>(d.anexos||[]).some(a=>USJ.includes(a.id)));
+  if (di<0) return; const w=[];
+  { const fs=days[di].anexos.filter(a=>USJ.includes(a.id)); w.push({id:"w-usj", tipo:"ingresso", t:"Universal Studios Japan", d:days[di].d, files:fs.map(a=>({...a}))});
+    mutate("days", arr=>{ arr[di].anexos=(arr[di].anexos||[]).filter(a=>!USJ.includes(a.id)); }); }
+  const klm=get("flights").flatMap(f=>f.anexos||[]).find(a=>a.id==="c465fa67548843582db59c1b637d50e0");
+  if (klm) w.push({id:"w-klm", tipo:"doc", t:"Bilhete KLM (XXZPER)", d:undefined, files:[{...klm, who:/j[uú]nior/i.test(klm.name||"")?"Júnior":undefined}]});
+  if (w.length){ mutate("wallet", arr=>{ w.forEach(x=>arr.push(x)); }); }
+}
+setInterval(walMigrate, 4000);
+document.addEventListener("click", ev=>{
+  const el=ev.target.closest("[data-walopen],[data-walclose],[data-walf],[data-walitem],[data-waladd],[data-waledit],[data-waldel],[data-walused],[data-walgo]"); if(!el) return;
+  const ds=el.dataset;
+  if (ds.walopen) return openWal();
+  if (ds.walgo) return openWal(ds.walgo);
+  if (ds.walclose) return closeWal();
+  if (ds.walf){ walFilter=ds.walf; return renderWal(); }
+  if (ds.walused){ walUsedOpen=!walUsedOpen; return renderWal(); }
+  if (ds.waladd) return walForm(null);
+  if (ds.waledit) return walForm(ds.waledit);
+  if (ds.walitem){ const id=ds.walitem; if(id.startsWith("emb:")){ ckLeg=id.slice(4); return openCk(); } walSel=id; renderWal(); $("#walPage").scrollTop=0; return; }
+  if (ds.waldel){ if (!el.classList.contains("armed")){ el.classList.add("armed"); el.innerHTML="Excluir?"; clearTimeout(el._t); el._t=setTimeout(()=>{ el.classList.remove("armed"); el.innerHTML=mi("delete"); },4000); return; }
+    const [id,j]=ds.waldel.split("|"); mutate("wallet", arr=>{ const x=arr.find(y=>y.id===id); if(x) x.files.splice(+j,1); }); renderWal(); toast("Arquivo removido"); }
+});
+document.addEventListener("change", async ev=>{
+  const t=ev.target;
+  if (t.dataset && t.dataset.walwho){ const [id,j]=t.dataset.walwho.split("|"); mutate("wallet", arr=>{ const x=arr.find(y=>y.id===id); if(x&&x.files[+j]) x.files[+j].who=t.value||undefined; }); renderWal(); return; }
+  if (!t.classList || !t.classList.contains("walfile")) return;
+  const id=t.dataset.wal, files=[...t.files]; t.value="";
+  let assets=null; try { assets = sbAssets; } catch(e){}
+  if (!assets){ toast("Não foi possível anexar agora."); return; }
+  for (const f of files){
+    const type = f.type || (/\.pdf$/i.test(f.name)?"application/pdf":/\.png$/i.test(f.name)?"image/png":/\.jpe?g$/i.test(f.name)?"image/jpeg":"");
+    if (!/^(image\/(png|jpeg|gif|webp)|application\/pdf)$/.test(type)){ toast("Formato não aceito — use JPG, PNG ou PDF"); continue; }
+    toast("Enviando "+f.name+"…");
+    try { const r=await assets.upload(f,{type}); mutate("wallet", arr=>{ const x=arr.find(y=>y.id===id); if(x){ x.files=x.files||[]; x.files.push({id:r.id,name:String(f.name).slice(0,120),type:r.contentType||type}); } }); renderWal(); toast("Arquivo anexado ✓"); }
+    catch(e){ toast("Não foi possível enviar"); }
+  }
+});
 /* ================= Check-ins (cartões de embarque por viajante) ================= */
 const CK_DEF = [["ida","Ida",["f-ida0","f-ida"]],["cts","Hokkaido",["f-osa"]],["hnd","Haneda",["f-hnd"]],["volta","Volta",["f-volta","f-volta2"]]];
 let ckOpen=false, ckLeg=null, welOpen=false;
@@ -2893,7 +3025,7 @@ const ckKey = (leg,w) => leg+"|"+w;
 const ckFiles = (leg,w) => ((get("checkins").find(x=>x.id===ckKey(leg,w))||{}).anexos||[]).filter(a=>attUrl(a));
 function ckSet(leg,w,fn){ mutate("checkins", arr=>{ const k=ckKey(leg,w); let it=arr.find(x=>x.id===k); if(!it){ it={id:k,anexos:[]}; arr.push(it); } it.anexos=fn(it.anexos||[]); const i=arr.findIndex(x=>x.id===k); if(!it.anexos.length) arr.splice(i,1); }); }
 function openCk(){ ckOpen=true; document.body.classList.add("noscroll"); $("#ckPage").classList.add("open"); renderCk(); $("#ckPage").scrollTop=0; }
-function closeCk(){ ckOpen=false; document.body.classList.remove("noscroll"); $("#ckPage").classList.remove("open"); if(current==="inicio") renderInicio(); }
+function closeCk(){ ckOpen=false; if(!walOpen) document.body.classList.remove("noscroll"); if(walOpen) renderWal(); $("#ckPage").classList.remove("open"); if(current==="inicio") renderInicio(); }
 function renderCk(){
   const L=ckLegs(); if(!ckLeg || !L.find(l=>l.id===ckLeg)) ckLeg=(ckNext(L)||{}).id;
   const lg=L.find(l=>l.id===ckLeg), W=ckWho(), nA=lg?W.filter(w=>ckFiles(lg.id,w).length).length:0;
