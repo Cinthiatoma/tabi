@@ -1220,6 +1220,7 @@ header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sws{font-size:13px;color:var(--on-surface-v)}
 .swr{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}
 @media (max-width:380px){.swrow{flex-wrap:wrap;row-gap:6px}.swrow .grow{flex:1 1 calc(100% - 50px)}.swr{flex:1 1 100%;flex-direction:row;align-items:center;justify-content:flex-start;margin-left:46px;gap:8px}}
+header button.hbadge2{cursor:pointer;font:inherit}
 </style>
 </head>
 <body>
@@ -1482,7 +1483,7 @@ function norm(d){ d=d||{}; const data={};
   if (d.data && typeof d.data==="object") for (const k of Object.keys(DEF)) if (Array.isArray(d.data[k])) data[k]=JSON.parse(JSON.stringify(d.data[k]));
   ["expenses","budget"].forEach(k=>(data[k]||[]).forEach(x=>{ if(x&&TIPO_REN[x.tipo]) x.tipo=TIPO_REN[x.tipo]; }));
   return { done:{...(d.done||{})}, paid:{...(d.paid||{})}, malas:{...(d.malas||{})}, provei:{...(d.provei||{})}, data,
-    rate:(typeof d.rate==="number"&&d.rate>0)?d.rate:null }; }
+    rate:(typeof d.rate==="number"&&d.rate>0)?d.rate:null, rateDate:d.rateDate||null, rateSrc:d.rateSrc||null, rateRef:d.rateRef||null }; }
 let state = norm();
 let dbRef = null, readOnly = false, writing = false, pending = false, needsRender = false;
 try { const s = JSON.parse(localStorage.getItem("japao-state")||"null"); if (s) state = norm(s); } catch(e){}
@@ -1497,6 +1498,19 @@ function isPaid(e){ return (e.id in state.paid) ? state.paid[e.id] : !!e.pago; }
 function isPacked(id){ return !!state.malas[id]; }
 function tasted(id){ return !!state.provei[id]; }
 const rate = ()=>state.rate||DEFAULT_RATE;
+async function fetchRate(date){ // R$ por ¥ (Banco Central Europeu via frankfurter; reserva: open.er-api)
+  try { const r=await fetch("https://api.frankfurter.app/"+(date||"latest")+"?from=JPY&to=BRL"); if(r.ok){ const j=await r.json(); if(j&&j.rates&&j.rates.BRL) return {v:+j.rates.BRL.toFixed(5), ref:j.date}; } } catch(e){}
+  if (!date) try { const r=await fetch("https://open.er-api.com/v6/latest/JPY"); if(r.ok){ const j=await r.json(); if(j&&j.rates&&j.rates.BRL) return {v:+j.rates.BRL.toFixed(5), ref:iso(today())}; } } catch(e){}
+  return null; }
+let rateBusy=false;
+async function autoRate(){
+  const td=iso(today()); if (rateBusy || !dbRef || readOnly || state.rateDate===td) return;
+  rateBusy=true; const r=await fetchRate(null); rateBusy=false;
+  if (!r || state.rateDate===td) return;
+  state.rate=r.v; state.rateDate=td; state.rateSrc="auto"; state.rateRef=r.ref; save(); renderHeader();
+}
+setInterval(autoRate, 30000); setTimeout(autoRate, 3000);
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") setTimeout(autoRate, 1500); });
 
 let flushTimer = null;
 function save(){
@@ -1733,6 +1747,21 @@ function packForm(id){
   }, onDelete:item?()=>{ mutate("pack",arr=>{ arr.forEach(gr=>gr.items=gr.items.filter(x=>x.id!==id)); for (let i=arr.length-1;i>=0;i--) if(!arr[i].items.length) arr.splice(i,1); }); delete state.malas[id]; save(); }:null});
 }
 
+
+function cotSync(fetchDate){
+  const fm=$("#theForm"); if(!fm||!fm.querySelector('[name="cot"]')||!fm.querySelector('[name="moeda"]')) return;
+  const jp=fm.moeda.value==="JPY", wrap=fm.cot.closest("label,.fld")||fm.cot.parentElement; if(wrap) wrap.style.display=jp?"":"none";
+  let pv=fm.querySelector(".cotprev"); if(!pv){ pv=document.createElement("div"); pv.className="hint cotprev"; (wrap||fm.cot).after(pv); }
+  if(!jp){ pv.style.display="none"; return; } pv.style.display="";
+  const y=Math.round(parseFloat(String(fm.v.value).replace(",","."))||0), r=parseFloat(String(fm.cot.value).replace(",","."))||0, iof=/crédito/i.test((fm.forma&&fm.forma.value)||"");
+  pv.textContent = y&&r ? `${jpy(y)} × ${String(r).replace(".",",")}${iof?" + IOF 3,5%":""} = ${brl(y*r*(iof?1+IOF:1))}${fm.dataset.rinfo?" · "+fm.dataset.rinfo:""}` : (fm.dataset.rinfo||"");
+  if (fetchDate){ const d=fm.data&&fm.data.value, td=iso(today());
+    if (okDate(d) && d<td){ fm.dataset.rinfo="buscando cotação de "+ddmm(d)+"…"; cotSync(false);
+      fetchRate(d).then(r=>{ if(!document.body.contains(fm)) return; if(r){ fm.cot.value=String(r.v).replace(".",","); fm.dataset.rdate=d; fm.dataset.rinfo="cotação de "+ddmm(r.ref)+"/"+r.ref.slice(0,4); } else fm.dataset.rinfo="sem cotação para essa data — confira o valor"; cotSync(false); }); }
+    else if (okDate(d)) { fm.cot.value=String(rate()).replace(".",","); fm.dataset.rdate=state.rateDate||td; fm.dataset.rinfo="cotação de hoje"; cotSync(false); } }
+}
+document.addEventListener("input", ev=>{ const n=ev.target&&ev.target.name; if(["v","cot"].includes(n)) cotSync(false); });
+document.addEventListener("change", ev=>{ const n=ev.target&&ev.target.name; if(n==="moeda"||n==="data") cotSync(n==="data"||(n==="moeda"&&ev.target.value==="JPY"&&!$("#theForm").dataset.rdate)); else if(n==="forma") cotSync(false); });
 function expenseForm(id, pre){
   const e = id ? get("expenses").find(x=>x.id===id) : null; pre = (!e && pre) || {};
   openForm({title:e?"Editar despesa":"Nova despesa", fields:[
@@ -1741,19 +1770,22 @@ function expenseForm(id, pre){
     {type:"row", fields:[{k:"tipo", label:"Tipo", type:"select", options:[...new Set([...(e?[e.tipo]:[]),...EXP_TYPES])], value:e?e.tipo:(pre.tipo||"Outros")},{k:"forma", label:"Pagamento", type:"select", options:[["","—"],...[...new Set([...(e&&e.forma?[e.forma]:[]),...PAY_FORMS])].map(x=>[x,x])], value:e?e.forma||"":""}]},
     {type:"row", fields:[{k:"data", label:"Data da compra", type:"date", value:e?e.data:iso(today())},{k:"vence", label:"Pagar até", type:"date", value:e?e.vence||"":""}]},
     {k:"resp", label:"De quem", type:"select", options:[["","—"],...[...new Set([...RESP,...(e&&e.resp?[respOf(e)]:[])])].map(x=>[x,x])], value:e?(e.resp?respOf(e):""):(pre.resp||"")},
-    {type:"hint", text:"Em ienes, o valor é convertido pela cotação atual; no crédito soma IOF de 3,5%."},
+    {k:"cot", label:"Cotação usada (R$ por ¥)", value: e&&e.yen ? String(+(e.rate||(e.v/e.yen/(/crédito/i.test(e.forma||"")?1+IOF:1))).toFixed(5)).replace(".",",") : String(rate()).replace(".",",")},
+    {type:"hint", text:"Em ienes: o valor em reais é calculado com a cotação do dia da compra (no crédito soma IOF de 3,5%)."},
     {k:"est", label:"Valor estimado (ainda não é o valor real)", type:"checkbox", value:e?!!e.est:false},
     {k:"pago", label:"Já está pago", type:"checkbox", value:e?isPaid(e):false}
   ], onSave:v=>{
     let val = parseFloat(String(v.v).replace(",","."));
     if (!v.d || !(val>=0)) return "Preencha descrição e valor";
     let yen;
-    if (v.moeda==="JPY"){ const r=rate();
-      yen=Math.round(val); val = yen*r*(/crédito/i.test(v.forma||"")?1+IOF:1); }
+    let rUsed, rDate;
+    if (v.moeda==="JPY"){ const r=parseFloat(String(v.cot||"").replace(",",".")); rUsed = (r>0&&r<1)? r : rate();
+      rDate = ($("#theForm")&&$("#theForm").dataset.rdate) || (e&&e.rateDate) || state.rateDate || iso(today());
+      yen=Math.round(val); val = yen*rUsed*(/crédito/i.test(v.forma||"")?1+IOF:1); }
     const nid = id || newId("e-");
     mutate("expenses", arr=>{
       const i = arr.findIndex(x=>x.id===nid);
-      const it = Object.assign(i>=0?arr[i]:{id:nid}, {d:v.d, v:Math.round(val*100)/100, tipo:v.tipo, data:v.data||undefined, vence:v.vence||undefined, est:v.est||undefined, resp:(v.resp||"").trim()||undefined, forma:v.forma||undefined, yen:yen||undefined});
+      const it = Object.assign(i>=0?arr[i]:{id:nid}, {d:v.d, v:Math.round(val*100)/100, tipo:v.tipo, data:v.data||undefined, vence:v.vence||undefined, est:v.est||undefined, resp:(v.resp||"").trim()||undefined, forma:v.forma||undefined, yen:yen||undefined, rate:yen?+rUsed.toFixed(5):undefined, rateDate:yen?rDate:undefined});
       if (i<0) arr.push(it);
     });
     // mantém hotel vinculado em sincronia
@@ -1762,6 +1794,8 @@ function expenseForm(id, pre){
     if (pre.onSaved) pre.onSaved(nid);
   }, onDelete:e?()=>deleteExpense(id):null,
   deleteNote: e && get("hotels").some(h=>h.exp===id) ? "A hospedagem continua na aba Reservas, sem esta despesa vinculada." : ""});
+  if (e && e.yen && e.rateDate){ $("#theForm").dataset.rdate=e.rateDate; $("#theForm").dataset.rinfo="cotação de "+ddmm(e.rateDate)+"/"+e.rateDate.slice(0,4); }
+  cotSync(false);
 }
 function deleteExpense(id){
   mutate("expenses", arr=>{ const i=arr.findIndex(x=>x.id===id); if(i>=0) arr.splice(i,1); });
@@ -2302,8 +2336,8 @@ const PAY_FORMS = ["Crédito","Pré-pago / Wise","Dinheiro","Pix","Outro"];
 function rateForm(){
   openForm({title:"Cotação do iene", fields:[
     {k:"r", label:"1 ¥ = R$", value:String(rate()).replace(".",","), ph:"0,0363"},
-    {type:"hint", text:"Usada para converter as despesas lançadas em ienes. Atualize quando comprar ienes ou ver a fatura."}
-  ], onSave:v=>{ const r=parseFloat(String(v.r).replace(",",".")); if(!(r>0&&r<1)) return "Cotação inválida"; state.rate=r; save(); }});
+    {type:"hint", text:(state.rateSrc==="auto"?`Atualizada automaticamente em ${ddmm(state.rateDate)} (cotação de referência de ${ddmm(state.rateRef||state.rateDate)}). `:state.rateDate?`Ajustada por vocês em ${ddmm(state.rateDate)}. `:"")+"A cotação é atualizada sozinha todo dia; se mudar aqui, vale até o dia seguinte. Despesas já lançadas mantêm a cotação delas."}
+  ], onSave:v=>{ const r=parseFloat(String(v.r).replace(",",".")); if(!(r>0&&r<1)) return "Cotação inválida"; state.rate=r; state.rateDate=iso(today()); state.rateSrc="manual"; state.rateRef=iso(today()); save(); }});
 }
 function yenForm(){
   openForm({title:"Gasto em ienes", fields:[
@@ -2611,7 +2645,7 @@ function expRow(e){ const p=isPaid(e);
   const sub = !p && okDate(e.vence) ? `<span class="${late?"bad":""}">Vence ${br(e.vence)}</span>` : (okDate(e.data)?br(e.data):"");
   const who = e.resp ? respOf(e) : "";
   return `<div class="xrow" data-exp="${esc(e.id)}" title="Toque para editar">
-      <div class="grow"><div class="xn">${esc(e.d)}</div><div class="xs">${[sub, e.yen?esc(jpy(e.yen)):"", who?esc(who):""].filter(Boolean).join(" · ")}</div></div>
+      <div class="grow"><div class="xn">${esc(e.d)}</div><div class="xs">${[sub, e.yen?esc(jpy(e.yen))+(e.rate?` (1¥ = R$${String(e.rate).replace(".",",")}${e.rateDate?" de "+ddmm(e.rateDate):""})`:""):"", who?esc(who):""].filter(Boolean).join(" · ")}</div></div>
       <div class="xr"><b>${brl(e.v)}</b>${e.est?`<span class="tag mute">estimativa</span>`:`<button class="tag ${p?"ok":"bad"}" data-pay="${esc(e.id)}">${p?"Pago":"A pagar"}</button>`}</div></div>`; }
 function expSections(list){
   if (!list.length) return `<div class="card"><div class="muted">Nenhuma despesa aqui.</div></div>`;
@@ -2824,7 +2858,7 @@ function renderHeader(){
     ? `<span class="hbadge2 hcid">${get("food").length} cidades</span><button class="hpill" data-rmode="dias" title="Voltar ao roteiro">${mi("arrow_back")}Roteiro</button>`
     : "";
   if (current==="hoteis") a = `<span class="hbadge2 ok">${get("hotels").length} hotéis · ${fl.filter(f=>!isTrain(f)).length} voos</span>`;
-  if (current==="gastos") a = `<span class="hbadge2">1¥ = R$${String(rate()).replace(".",",")}</span>`;
+  if (current==="gastos") a = `<button class="hbadge2" data-rate="1" title="Cotação do iene">1¥ = R$${String(rate()).replace(".",",")}${state.rateDate?` · ${ddmm(state.rateDate)}`:""}</button>`;
   if (current==="pendencias"){ if (listMode==="compras") a=`<span class="hbadge2 acc">Tax-free com passaporte</span>`; else if (listMode==="mala"){ const pk=get("pack").flatMap(g=>g.items); a=`<span class="hbadge2">${pk.filter(x=>isPacked(x.id)).length}/${pk.length} na mala</span>`; } else a=`<span class="hbadge2">${allT.filter(isDone).length}/${allT.length} feitas</span>`; }
   const ha=$("#hact"); if(ha) ha.innerHTML=a;
   const lg=$("#hlogo"); if(lg) lg.innerHTML = mi(current==="hoteis"?"confirmation_number":current==="gastos"&&gastosMode==="compras"?"shopping_bag":current==="roteiro"&&roteiroMode==="comida"?"restaurant":"temple_buddhist");
