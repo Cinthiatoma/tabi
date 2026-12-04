@@ -1482,6 +1482,7 @@ const DEF = {tasks:TASKS, expenses:EXPENSES, hotels:HOTELS, days:DAYS, pack:PACK
 function norm(d){ d=d||{}; const data={};
   if (d.data && typeof d.data==="object") for (const k of Object.keys(DEF)) if (Array.isArray(d.data[k])) data[k]=JSON.parse(JSON.stringify(d.data[k]));
   ["expenses","budget"].forEach(k=>(data[k]||[]).forEach(x=>{ if(x&&TIPO_REN[x.tipo]) x.tipo=TIPO_REN[x.tipo]; }));
+  (data.hotels||[]).forEach(h=>{ if(h) delete h.siteUrl; });
   return { done:{...(d.done||{})}, paid:{...(d.paid||{})}, malas:{...(d.malas||{})}, provei:{...(d.provei||{})}, data,
     rate:(typeof d.rate==="number"&&d.rate>0)?d.rate:null, rateDate:d.rateDate||null, rateSrc:d.rateSrc||null, rateRef:d.rateRef||null }; }
 let state = norm();
@@ -1610,8 +1611,8 @@ const SITE_URLS = [[/booking/i,"https://www.booking.com/"],[/agoda/i,"https://ww
 const siteUrl = h => safeUrl(h.siteUrl) || ((SITE_URLS.find(([re])=>re.test(h.site||""))||[])[1]||"");
 function resLinks(h){
   const su = siteUrl(h), rl = safeUrl(h.link);
-  if (!su && !rl && !h.site) return "";
-  return `<div class="reslinks">${su?`<a class="reslink" href="${su}" target="_blank" rel="noopener">Reservado em <b>${esc(h.site||"site")}</b> ↗</a>`:(h.site?`<span class="reslink off">Reservado em <b>${esc(h.site)}</b></span>`:"")}${rl?`<a class="reslink pri" href="${rl}" target="_blank" rel="noopener">Abrir minha reserva ↗</a>`:""}</div>`;
+  if (!rl) return "";
+  return `<div class="reslinks">${rl?`<a class="reslink pri" href="${rl}" target="_blank" rel="noopener">Abrir minha reserva ↗</a>`:""}</div>`;
 }
 const edBtns = (attrs)=>`<span class="ed" style="gap:6px"><button class="icobtn" ${attrs} title="Editar">${mi("edit")}</button></span>`;
 
@@ -1817,7 +1818,6 @@ function hotelForm(id){
     {k:"pagto", label:"Pagar até", type:"date", value:h?payDue(h):""},
     {type:"row", fields:[{k:"site", label:"Reservado em", value:h?h.site:"", list:["Booking","Agoda","IKYU","Hoshino Resorts","Airbnb","Direto"]},{k:"reserva", label:"Nº da reserva", value:h?h.reserva||"":""}]},
     {k:"link", label:"Link da minha reserva", type:"url", value:h?h.link:"", ph:"https://"},
-    {k:"siteUrl", label:"Link do site (opcional)", type:"url", value:h?h.siteUrl:"", ph:"Automático p/ Booking, Agoda, IKYU, Hoshino"},
     {type:"sec", label:"Contato e endereço"},
     {k:"tel", label:"Telefone", type:"tel", value:h?h.tel||"":""},
     {k:"endereco", label:"Endereço", value:h?h.endereco||"":""},
@@ -2535,7 +2535,7 @@ function renderHoteis(){
   const IATA = {"são paulo":"GRU","guarulhos":"GRU","amsterdã":"AMS","amsterdam":"AMS","tóquio (narita)":"NRT","narita":"NRT","haneda":"HND","osaka":"KIX","hokkaido":"CTS","new chitose":"CTS","sapporo":"CTS"};
   const code3 = n => IATA[nrm(n).trim()] || IATA[Object.keys(IATA).find(k=>nrm(n).includes(k))] || n.trim();
   const hotelCard = h => { const n=nights(h), su=siteUrl(h), rl=safeUrl(h.link), code=resCode(h), tel=telHref(h.tel), anx=(h.anexos||[]).length;
-    const links=[su&&su!==rl?`<a href="${su}" target="_blank" rel="noopener" data-stop="1">${esc(h.site||"Site")} ↗</a>`:(h.site?`<span>${esc(h.site)}</span>`:""), rl?`<a href="${rl}" target="_blank" rel="noopener" data-stop="1">Minha reserva ↗</a>`:"", code?`<button class="lnk" data-copy="${esc(code)}">nº ${esc(code)}</button>`:""].filter(Boolean).join(" · ");
+    const links=[rl?`<a href="${rl}" target="_blank" rel="noopener" data-stop="1">Minha reserva ↗</a>`:"", code?`<button class="lnk" data-copy="${esc(code)}">nº ${esc(code)}</button>`:""].filter(Boolean).join(" · ");
     return `<article class="card rh" data-hotel="${esc(h.id)}" title="Toque para editar">
       <div class="rhh"><div class="grow"><h3>${esc(h.nome)}</h3><p>${ddmm(h.ini)} → ${ddmm(h.fim)} · ${esc(h.cidade)} (${n} diária${n!==1?"s":""})${(+h.quartos||1)>1?` · ${h.quartos} quartos`:""}</p></div>${stCol(stPill(hotelSt(h), `data-rst="h:${esc(h.id)}"`), payTag(h, hotelSt(h)))}</div>
       ${h.cin||h.cout?`<p class="rhs">Check-in ${esc(h.cin||"—")} · Check-out ${esc(h.cout||"—")}</p>`:""}
