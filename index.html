@@ -1204,6 +1204,22 @@ header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rstcol{display:inline-flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}.rpt{font-size:12px;color:#7A4B00;white-space:nowrap;font-variant-numeric:tabular-nums}.rpt.urg{color:var(--tertiary);font-weight:600}
 .actaddrow{border-top:1px solid var(--outline-v);margin:8px 0 14px;padding-top:12px}
 .actadd{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 16px;border-radius:9999px;border:1px solid var(--outline-v);background:var(--s-lowest);color:var(--primary);font:600 15px var(--font);cursor:pointer}.actadd .mi{width:18px;height:18px}
+.chip.swap{background:#FFDAD3!important;border-color:#F3B3A6!important;position:relative}
+.chip.swap.active{background:var(--primary)!important;border-color:var(--primary)!important}
+.chip.swap:after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.chip.swap.active:after{background:#FFDAD3}
+.swleg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--on-surface-v);margin:-4px 2px 12px}.swleg i{width:10px;height:10px;border-radius:50%;background:#FFDAD3;border:1px solid #F3B3A6}
+.swcard{padding:14px 16px;margin-bottom:12px;border-left:4px solid var(--accent)!important}
+.swh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.swh b{font-size:16px}.swh .mi{width:20px;height:20px;color:var(--accent)}
+.swh small{margin-left:auto;font-size:12px;color:var(--on-surface-v);text-align:right}
+.swrow{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--outline-v);cursor:pointer}
+.swic{width:34px;height:34px;flex:0 0 34px;border-radius:9px;display:grid;place-items:center;background:var(--s-mid);color:var(--primary)}.swic .mi{width:18px;height:18px}
+.swic.out{background:#FFDAD3;color:#640D00}.swic.in{background:var(--secondary-c);color:var(--on-secondary-c)}
+.swt{font-size:12px;color:var(--on-surface-v);text-transform:uppercase;letter-spacing:.04em}
+.swn{font-weight:600;font-size:15px;margin:1px 0}
+.sws{font-size:13px;color:var(--on-surface-v)}
+.swr{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}
+@media (max-width:380px){.swrow{flex-wrap:wrap;row-gap:6px}.swrow .grow{flex:1 1 calc(100% - 50px)}.swr{flex:1 1 100%;flex-direction:row;align-items:center;justify-content:flex-start;margin-left:46px;gap:8px}}
 </style>
 </head>
 <body>
@@ -2382,6 +2398,25 @@ const cityIc = c => CITY_IC[c] || (Object.entries(CITY_IC).find(([k])=>nrm(c).in
 let roteiroMode = "dias", tipsOpen = false, notesOpen = -1;
 const duringTrip = () => { const t=iso(today()); return t>=TRIP_START && t<=TRIP_END; };
 const rSeg = () => `<div class="seg"><button data-rmode="dias" class="${roteiroMode==="dias"?"active":""}">Dias</button><button data-rmode="comida" class="${roteiroMode==="comida"?"active":""}">Comida</button></div>`;
+
+/* ---- dias de troca de hotel ---- */
+const isSwapDay = dd => get("hotels").some(h=>h.ini===dd||h.fim===dd);
+function swapCard(d, prev){
+  if (!d || !isSwapDay(d.d)) return "";
+  const H=get("hotels"), outs=H.filter(h=>h.fim===d.d), ins=H.filter(h=>h.ini===d.d);
+  const fls=get("flights").filter(f=>f.d===d.d).sort((a,b)=>(a.dep||"99").localeCompare(b.dep||"99"));
+  const from = outs.length ? outs[0].cidade : (prev?prev.cidade:""), to = ins.length ? ins[0].cidade : "";
+  const title = outs.length&&ins.length ? "Troca de hotel" : ins.length ? "Chegada" : "Partida";
+  const hrow = (h, kind) => { const st=hotelSt(h);
+    return `<div class="swrow" data-swh="${esc(h.id)}"><span class="swic ${kind}">${mi("hotel")}</span><div class="grow"><div class="swt">${kind==="out"?`Check-out até ${esc(h.cout||"—")}`:`Check-in a partir das ${esc(h.cin||"—")}`}</div><div class="swn">${esc(h.nome)}</div>${h.reserva?`<div class="sws">nº ${esc(h.reserva)}</div>`:""}</div><div class="swr">${stPill(st, `data-rst="h:${esc(h.id)}"`)}${kind==="in"?payTag(h, st):""}</div></div>`; };
+  const frow = f => { const tr=isTrain(f), st=flightSt(f), lab = tr?"Trem":/^KL/i.test(f.num||"")?"Voo":"Voo interno";
+    const sub=[f.num, f.dep&&f.arr?`${f.dep} → ${f.arr}`:f.dep, f.loc?"loc. "+f.loc:""].filter(Boolean).join(" · ");
+    return `<div class="swrow" data-swf="${esc(f.id)}"><span class="swic">${mi(tr?"train":"flight")}</span><div class="grow"><div class="swt">${lab}</div><div class="swn">${esc(f.rota)}</div><div class="sws">${sub?esc(sub):"Horário a definir"}</div></div><div class="swr">${stPill(st, `data-rst="f:${esc(f.id)}"`)}${payTag(f, st)}</div></div>`; };
+  return `<div class="card swcard"><div class="swh">${mi("luggage")}<b>${title}</b><small>${[from,to].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).map(esc).join(" → ")}</small></div>
+    ${outs.map(h=>hrow(h,"out")).join("")}${fls.map(frow).join("")}${ins.map(h=>hrow(h,"in")).join("")}</div>`;
+}
+document.addEventListener("click", ev=>{ if (ev.target.closest(".pill.rst")) return; const r=ev.target.closest("[data-swh],[data-swf]"); if(!r) return;
+  if (r.dataset.swh) hotelForm(r.dataset.swh); else { const f=get("flights").find(x=>x.id===r.dataset.swf); flightForm(r.dataset.swf, f&&isTrain(f)); } });
 function renderRoteiro(){
   if (roteiroMode==="comida") return renderComida();
   const days = get("days");
@@ -2391,14 +2426,16 @@ function renderRoteiro(){
   const nowM = new Date().getHours()*60+new Date().getMinutes();
   let nowIdx = -1; if (d.d===t) (d.tl||[]).forEach((r,i)=>{ const m=hourOf(r[0]); if(m!=null && m<=nowM) nowIdx=i; });
   $("#v-roteiro").innerHTML = `
-    <div class="daychips" id="daychips">${days.map((x,i)=>`<div class="chip ${i===dayIdx?"active":""} ${x.d===t?"is-today":""} " data-day="${i}"><span>${wd(x.d)}</span><b>${x.d.slice(8,10)}</b><span class="cty">${esc(x.cidade)}</span></div>`).join("")}</div>
+    <div class="daychips" id="daychips">${days.map((x,i)=>`<div class="chip ${i===dayIdx?"active":""} ${x.d===t?"is-today":""} ${isSwapDay(x.d)?"swap":""}" data-day="${i}"><span>${wd(x.d)}</span><b>${x.d.slice(8,10)}</b><span class="cty">${esc(x.cidade)}</span></div>`).join("")}</div>
+    ${days.some(x=>isSwapDay(x.d))?`<div class="swleg"><i></i> Dia com troca de hotel</div>`:""}
+    ${swapCard(d, days[dayIdx-1])}
     ${(()=>{ const fc=get("food").find(c=>nrm(c.c)===nrm(d.cidade)) || get("food").find(c=>nrm(d.cidade).includes(nrm(c.c))); if(!fc) return "";
       const hoje=(fc.onde||[]).filter(o=>o.d===d.d).map(o=>o.n), np=(fc.pratos||[]).filter(x=>!tasted(x.id)).length, nl=(fc.onde||[]).length;
       return `<button class="card shortcut guiac" data-guiacity="${esc(fc.id)}"><span class="sc-ic">${mi("restaurant")}</span><span class="grow"><b>Guia Gastronômico · ${esc(fc.c)}</b><small>${hoje.length?(d.d===t?"Hoje: ":"Neste dia: ")+hoje.map(esc).join(", "):`${nl} ${nl===1?"lugar":"lugares"} e ${np} ${np===1?"prato":"pratos"} para provar`}</small></span><span class="muted">${mi("chevron_right")}</span></button>`; })()}
     <div class="card">
       <div class="dayhead"><div><div class="city">${esc(d.cidade)} · ${wd(d.d)} ${ddmm(d.d)}</div><h2>${esc(d.titulo)}</h2></div>
         <div style="display:flex;gap:6px;align-items:center"><button class="icobtn" data-editday="${dayIdx}" title="Editar o dia" style="display:inline-flex">${mi("edit")}</button></div></div>
-      ${(()=>{ const bits=[]; if(h) bits.push((d.d===h.ini?"Check-in ":d.d===h.fim?"Check-out ":"Hospedados · ")+esc(h.nome)); fls.forEach(f=>bits.push(`<a class="flk" data-flight="${esc(f.id)}">${esc(f.num||f.rota)}${f.dep?" "+esc(f.dep):""}</a>`)); return bits.length?`<p class="daysum">${bits.join(" · ")}</p>`:""; })()}
+      ${isSwapDay(d.d)?"":(()=>{ const bits=[]; if(h) bits.push((d.d===h.ini?"Check-in ":d.d===h.fim?"Check-out ":"Hospedados · ")+esc(h.nome)); fls.forEach(f=>bits.push(`<a class="flk" data-flight="${esc(f.id)}">${esc(f.num||f.rota)}${f.dep?" "+esc(f.dep):""}</a>`)); return bits.length?`<p class="daysum">${bits.join(" · ")}</p>`:""; })()}
       <ul class="tl">${(d.tl||[]).map(([hr,a,s,loc],ai)=>{ const k=actKey(d.d,a), dn=!!state.done[k], pl=loc==="-"?"":(loc||actPlace(a));
         return `<li class="${dn?"adone":""} ${ai===nowIdx?"now":""}" data-act="${dayIdx}:${ai}"><div class="t">${esc(hr)||"·"}</div><div class="a">${withYen(esc(a))}${s?`<small>${withYen(linkText(s))}</small>`:""}</div>
         <div class="tlact">${pl?(()=>{ const cc=loc&&/,|japan|jap[aã]o|\d/i.test(loc)?"":d.cidade; return `<a class="maplink" href="${mapUrl(pl,cc)}" target="_blank" rel="noopener" data-stop="1" title="Mapa">${mi("map")}</a><a class="maplink" href="${dirUrl(pl,cc)}" target="_blank" rel="noopener" data-stop="1" title="Rota">${mi("directions")}</a>`; })():""}${duringTrip()?`<button class="actchk ${dn?"on":""}" data-actdone="${esc(k)}" title="Marcar como feito" aria-label="Feito">${dn?"✓":""}</button>`:""}</div></li>`; }).join("")}</ul>
