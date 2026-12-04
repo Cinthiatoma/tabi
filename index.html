@@ -1238,6 +1238,7 @@ header button.hbadge2{cursor:pointer;font:inherit}
 .wday{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .tkl{display:inline-flex;align-items:center;gap:6px;font:600 13px var(--font);color:#640D00;background:#FFDAD3;border:0;border-radius:99px;padding:7px 12px;cursor:pointer}.tkl .mi{width:16px;height:16px}
 .overlay{z-index:70!important}#ov-form{z-index:76!important}#toast,.toast{z-index:95!important}
+.efab{bottom:calc(100px + env(safe-area-inset-bottom))!important;z-index:25!important;width:56px;height:56px;padding:0!important;justify-content:center;border-radius:50%!important}.efab .mi{width:28px!important;height:28px!important}
 </style>
 </head>
 <body>
@@ -2638,7 +2639,7 @@ function renderGastos(){
   let list = exps.slice();
   if (expFilter!=="todos") list = list.filter(e=>(e.tipo||"Outros")===expFilter);
   list.sort((a,b)=>(okDate(a.data)?a.data:"9999").localeCompare(okDate(b.data)?b.data:"9999"));
-  $("#v-gastos").innerHTML = `
+  $("#v-gastos").innerHTML = `<button class="wfab efab" data-exp="new" aria-label="Nova despesa" title="Nova despesa">${mi("add")}</button>
     <div class="card evr">
       <div class="evh"><h3>Estimativas vs. Real</h3><span class="tag ok">${f1(pc(pg))}% quitado</span></div>
       <div class="k4">
