@@ -1270,7 +1270,7 @@ header button.hbadge2{cursor:pointer;font:inherit}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796389780";
+const APP_VER="1796390584";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -2907,7 +2907,7 @@ let walOpen=false, walSel=null, walFilter="todos", walUsedOpen=false;
 const WAL_T = {ingresso:["Ingresso","confirmation_number","tk"], doc:["Documento","description","dc"], emb:["Embarque","flight","bp"]};
 const walWhoShort = w => w==="Júnior"?"Jr":w[0];
 function walItems(){
-  const out = get("wallet").map(x=>({...x, kind:x.tipo==="doc"?"doc":"ingresso"}));
+  const out = get("wallet").filter(x=>x.tipo!=="doc").map(x=>({...x, kind:"ingresso"}));
   ckLegs().forEach(l=>{ const W=ckWho(); out.push({id:"emb:"+l.id, kind:"emb", t:l.rota, d:l.d, h:l.dep||"", sub:[l.lab, l.nums].filter(Boolean).join(" · "), leg:l.id,
     who:W.filter(w=>ckFiles(l.id,w).length), nfiles:W.reduce((a,w)=>a+ckFiles(l.id,w).length,0) }); });
   return out.map(x=>{ if(x.kind!=="emb"){ const fs=(x.files||[]).filter(a=>attUrl(a)); x.nfiles=fs.length; x.who=[...new Set(fs.map(a=>a.who).filter(Boolean))]; } return x; })
@@ -2935,8 +2935,8 @@ function renderWal(){
   const grp=(lab,arr,cls)=>arr.length?`<div class="wgh ${cls||""}">${lab}</div><div class="card list0 ${cls==="today"?"wtoday":""}">${arr.map(walRow).join("")}</div>`:"";
   pg.innerHTML = `<div class="ckhead"><button class="ckback" data-walclose="1" aria-label="Voltar">${mi("arrow_back")}</button><h2>Carteira</h2><span class="hbadge2">${walItems().length} itens</span></div>
   <div class="ckbody">
-    <div class="ckchips">${[["todos","Todos"],["ingresso","Ingressos"],["emb","Embarque"],["doc","Documentos"]].map(([k,l])=>`<button class="${walFilter===k?"on":""}" data-walf="${k}">${l}</button>`).join("")}</div>
-    ${it.length?"":`<p class="hsub">Nada aqui ainda. Toque em “Adicionar” para guardar um ingresso ou documento.</p>`}
+    <div class="ckchips">${[["todos","Todos"],["ingresso","Ingressos"],["emb","Embarque"]].map(([k,l])=>`<button class="${walFilter===k?"on":""}" data-walf="${k}">${l}</button>`).join("")}</div>
+    ${it.length?"":`<p class="hsub">Nada aqui ainda. Toque em “Adicionar” para guardar um ingresso.</p>`}
     ${grp("Hoje · "+wd(td)+" "+ddmm(td), hoje, "today")}${grp("Próximos", prox)}
     ${used.length?`<button class="wgh wused" data-walused="1">Já usados (${used.length}) <span class="xchev ${walUsedOpen?"up":""}">${mi("expand_more")}</span></button>${walUsedOpen?`<div class="card list0 wold">${used.map(walRow).join("")}</div>`:""}`:""}
     <div style="height:70px"></div>
@@ -2959,14 +2959,13 @@ function renderWalItem(){
 }
 function walForm(id){
   const x=id?get("wallet").find(y=>y.id===id):null;
-  openForm({title:x?"Editar item da Carteira":"Novo item da Carteira", fields:[
-    {k:"tipo", label:"Tipo", type:"select", options:[["ingresso","Ingresso"],["doc","Documento (bilhete, voucher, seguro…)"]], value:x?x.tipo:"ingresso"},
+  openForm({title:x?"Editar ingresso":"Novo ingresso", fields:[
     {k:"t", label:"Nome", value:x?x.t:"", req:true, ph:"Ex.: teamLab Planets"},
     {type:"row", fields:[{k:"d", label:"Data", type:"date", value:x?x.d||"":""},{k:"h", label:"Horário", value:x?x.h||"":"", ph:"Ex.: 9h30"}]},
     {type:"hint", text:"Com data, o item aparece também no dia do Roteiro. Os arquivos você anexa logo depois de salvar."}
   ], onSave:v=>{ if(!v.t) return "Dê um nome";
     const nid=id||newId("w-");
-    mutate("wallet", arr=>{ const i=arr.findIndex(y=>y.id===nid); const it=Object.assign(i>=0?arr[i]:{id:nid,files:[]},{tipo:v.tipo,t:v.t,d:okDate(v.d)?v.d:undefined,h:(v.h||"").trim()||undefined}); if(i<0) arr.push(it); });
+    mutate("wallet", arr=>{ const i=arr.findIndex(y=>y.id===nid); const it=Object.assign(i>=0?arr[i]:{id:nid,files:[]},{tipo:"ingresso",t:v.t,d:okDate(v.d)?v.d:undefined,h:(v.h||"").trim()||undefined}); if(i<0) arr.push(it); });
     setTimeout(()=>openWal(nid),0);
   }, onDelete:x?()=>{ mutate("wallet", arr=>{ const i=arr.findIndex(y=>y.id===id); if(i>=0) arr.splice(i,1); }); walSel=null; if(walOpen) renderWal(); }:null,
   deleteNote:x?"Os arquivos deste item também saem da Carteira.":""});
@@ -2980,7 +2979,7 @@ function walMigrate(){
   { const fs=days[di].anexos.filter(a=>USJ.includes(a.id)); w.push({id:"w-usj", tipo:"ingresso", t:"Universal Studios Japan", d:days[di].d, files:fs.map(a=>({...a}))});
     mutate("days", arr=>{ arr[di].anexos=(arr[di].anexos||[]).filter(a=>!USJ.includes(a.id)); }); }
   const klm=get("flights").flatMap(f=>f.anexos||[]).find(a=>a.id==="c465fa67548843582db59c1b637d50e0");
-  if (klm) w.push({id:"w-klm", tipo:"doc", t:"Bilhete KLM (XXZPER)", d:undefined, files:[{...klm, who:/j[uú]nior/i.test(klm.name||"")?"Júnior":undefined}]});
+  if (false && klm) w.push({id:"w-klm", tipo:"doc", t:"Bilhete KLM (XXZPER)", d:undefined, files:[{...klm, who:/j[uú]nior/i.test(klm.name||"")?"Júnior":undefined}]});
   if (w.length){ mutate("wallet", arr=>{ w.forEach(x=>arr.push(x)); }); }
 }
 setInterval(walMigrate, 4000);
