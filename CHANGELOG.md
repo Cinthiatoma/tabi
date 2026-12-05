@@ -5,6 +5,7 @@ Entrada nova no topo: `- AAAA-MM-DD · Quem (Claude/OpenCode) · o que mudou`.
 Detalhes completos: `git log`.
 
 ## 2026-12
+- 2026-12-05 · Claude · Teste de sincronização Claude → OpenCode.
 - 2026-12-05 · Claude · Amplia AGENTS.md (estrutura, deploy, design) e cria este CHANGELOG para sincronizar Claude e OpenCode via git.
 - 2026-12-05 · OpenCode · Cria AGENTS.md e CLAUDE.md com a convenção de sincronização (hook post-commit faz push no Mac).
 - 2026-12-05 · OpenCode · Adiciona skill frontend-design em `.opencode/skills/`.
