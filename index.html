@@ -1239,6 +1239,13 @@ header button.hbadge2{cursor:pointer;font:inherit}
 .tkl{display:inline-flex;align-items:center;gap:6px;font:600 13px var(--font);color:#640D00;background:#FFDAD3;border:0;border-radius:99px;padding:7px 12px;cursor:pointer}.tkl .mi{width:16px;height:16px}
 .overlay{z-index:70!important}#ov-form{z-index:76!important}#toast,.toast{z-index:95!important}
 .efab{bottom:calc(100px + env(safe-area-inset-bottom))!important;z-index:25!important;width:56px;height:56px;padding:0!important;justify-content:center;border-radius:50%!important}.efab .mi{width:28px!important;height:28px!important}
+
+/* 2026-12-05: menu com aba ativa escura + dias do roteiro com faixa inferior */
+nav.tabs button.active{background:var(--primary)!important;color:#fff!important}
+nav.tabs button.active .mi{fill:#fff}
+.chip{border:0!important;border-radius:10px!important;padding:8px 12px 10px;box-shadow:inset 0 -4px 0 var(--s-mid)}
+.chip.active{background:var(--primary)!important;box-shadow:inset 0 -4px 0 var(--accent)}
+.chip.swap{box-shadow:inset 0 -4px 0 var(--accent)}
 </style>
 </head>
 <body>
@@ -1270,7 +1277,7 @@ header button.hbadge2{cursor:pointer;font:inherit}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796483611";
+const APP_VER="1796494000";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
