@@ -1270,7 +1270,7 @@ header button.hbadge2{cursor:pointer;font:inherit}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796390584";
+const APP_VER="1796483611";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -2241,7 +2241,12 @@ function taskTitleMatch(t){ const q=nrm(t||"").trim(); if(q.length<4) return und
 async function runExpert(){
   if (valRunning) return;
   const setStatus=(h)=>{ const b=$("#valAiStatus"); if(b) b.innerHTML=h; };
-  let sample=null; try { sample = window.claude && claude.use ? await claude.use("sample") : null; } catch(e){}
+  let sample={ json: async (_p, o)=>{ const handled=(valAi||[]).filter(it=>valHandled(vKey("e",it))).map(it=>it.title);
+      let r; try { r=await fetch(SB_URL+"/functions/v1/analise",{method:"POST",signal:o&&o.signal,headers:{"Content-Type":"application/json",apikey:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV3c3Z6YWxuemZjZHZzZGRyamFyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDM5NTcsImV4cCI6MjExMDUxOTk1N30.xXZrY8vxWrZOOZWFpCZvg8vGrjL2e7sWk-Zazu0f_cI",Authorization:"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV3c3Z6YWxuemZjZHZzZGRyamFyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDM5NTcsImV4cCI6MjExMDUxOTk1N30.xXZrY8vxWrZOOZWFpCZvg8vGrjL2e7sWk-Zazu0f_cI"},body:JSON.stringify({snapshot:tripSnapshot(),handled})}); }
+      catch(e){ if(e&&e.name==="AbortError") throw {code:"cancelled"}; throw {code:"offline"}; }
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok) throw {code: j.error==="no_key"?"no_key": r.status===429?"rate_limited":"api_error"};
+      return j.items; } };
   if (!sample){ renderAiCtl(); setStatus(valAi?`<div class="vfoot" style="margin:6px 0">Mostrando a última análise salva. Uma nova análise só roda com o app aberto no Claude.</div>`:`<div class="muted">A análise do especialista só funciona com o app aberto no Claude.</div>`); return; }
   valRunning=true; valT0=Date.now(); valCtl=new AbortController(); { const f=$("#valAiFoot"); if(f) f.innerHTML=""; } { const c=$("#valAiCard"); if(c) c.style.display=""; }
   setStatus(runningHtml());
@@ -2271,7 +2276,7 @@ ${JSON.stringify(tripSnapshot())}`;
   } catch(e){
     clearInterval(tick); valRunning=false;
     if(!valOpen){ render(); if(!(e&&e.code==="cancelled")) toast("A análise do especialista não foi concluída"); return; }
-    const msg = {cancelled:"Atualização interrompida.", not_granted:"A análise do especialista não foi autorizada neste app.", sampling_disabled:"A análise do especialista não está disponível nesta conta.", rate_limited:"Muitas análises seguidas — tente de novo em alguns minutos.", invalid_json:"A resposta veio em formato inesperado — toque em Validar de novo."}[e&&e.code] || "Não foi possível concluir a análise agora — tente de novo.";
+    const msg = {cancelled:"Atualização interrompida.", not_granted:"A análise do especialista não foi autorizada neste app.", sampling_disabled:"A análise do especialista não está disponível nesta conta.", rate_limited:"Muitas análises seguidas — espere 2 minutos e tente de novo.", no_key:"Falta configurar a chave da IA no Supabase.", offline:"Sem internet — tente de novo quando conectar.", api_error:"A IA não respondeu agora — tente de novo em alguns minutos.", invalid_json:"A resposta veio em formato inesperado — toque em Validar de novo."}[e&&e.code] || "Não foi possível concluir a análise agora — tente de novo.";
     renderAiCtl(msg+(valAi?" Mostrando a última análise salva.":""));
   } finally { valCtl=null; }
 }
