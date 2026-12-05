@@ -1205,7 +1205,6 @@ header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .actaddrow{border-top:1px solid var(--outline-v);margin:8px 0 14px;padding-top:12px}
 .actadd{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 16px;border-radius:9999px;border:1px solid var(--outline-v);background:var(--s-lowest);color:var(--primary);font:600 15px var(--font);cursor:pointer}.actadd .mi{width:18px;height:18px}
 .chip.swap{background:var(--s-lowest)!important;border-color:var(--outline-v)!important}
-.swleg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--on-surface-v);margin:-4px 2px 12px}.swleg i{width:14px;height:16px;border-radius:4px;background:var(--s-lowest);border:1px solid var(--outline-v);box-shadow:inset 0 -3px 0 var(--accent);display:inline-block}
 .swcard{padding:14px 16px;margin-bottom:12px;border-left:4px solid var(--accent)!important}
 .swh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.swh b{font-size:16px}.swh .mi{width:20px;height:20px;color:var(--accent)}
 .swh small{margin-left:auto;font-size:12px;color:var(--on-surface-v);text-align:right}
@@ -1274,7 +1273,7 @@ nav.tabs button.active .mi{fill:#fff}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796496425";
+const APP_VER="1796496576";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -2491,7 +2490,6 @@ function renderRoteiro(){
   let nowIdx = -1; if (d.d===t) (d.tl||[]).forEach((r,i)=>{ const m=hourOf(r[0]); if(m!=null && m<=nowM) nowIdx=i; });
   $("#v-roteiro").innerHTML = `
     <div class="daychips" id="daychips">${days.map((x,i)=>`<div class="chip ${i===dayIdx?"active":""} ${x.d===t?"is-today":""} ${isSwapDay(x.d)?"swap":""}" data-day="${i}"><span>${wd(x.d)}</span><b>${x.d.slice(8,10)}</b><span class="cty">${esc(x.cidade)}</span></div>`).join("")}</div>
-    ${days.some(x=>isSwapDay(x.d))?`<div class="swleg"><i></i> Dia com troca de hotel</div>`:""}
     ${swapCard(d, days[dayIdx-1])}
     ${(()=>{ const ws=walItems().filter(x=>x.kind!=="emb"&&x.d===d.d); return ws.length?`<div class="wday">${ws.map(x=>`<button class="tkl" data-walgo="${esc(x.id)}">${mi(WAL_T[x.kind][1])} ${esc(x.t)}${x.nfiles?` (${x.nfiles})`:""} · Carteira</button>`).join("")}</div>`:""; })()}
     ${(()=>{ const fc=get("food").find(c=>nrm(c.c)===nrm(d.cidade)) || get("food").find(c=>nrm(d.cidade).includes(nrm(c.c))); if(!fc) return "";

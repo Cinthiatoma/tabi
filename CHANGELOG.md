@@ -5,6 +5,7 @@ Entrada nova no topo: `- AAAA-MM-DD · Quem (Claude/OpenCode) · o que mudou`.
 Detalhes completos: `git log`.
 
 ## 2026-12
+- 2026-12-05 · OpenCode · Roteiro: remove a legenda "Dia com troca de hotel".
 - 2026-12-05 · OpenCode · Roteiro: dias de troca de hotel com a mesma cor dos demais chips, mantendo só a faixa inferior vermelha (remove fundo rosado e bolinha).
 - 2026-12-05 · Claude · Teste de sincronização Claude → OpenCode.
 - 2026-12-05 · Claude · Amplia AGENTS.md (estrutura, deploy, design) e cria este CHANGELOG para sincronizar Claude e OpenCode via git.
