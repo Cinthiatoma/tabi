@@ -2,5 +2,5 @@
 
 # CLAUDE.md
 
-Siga a convenção de sincronização descrita em AGENTS.md: `git pull --rebase` antes de
-trabalhar e commit ao terminar (o push é automático via hook `post-commit`).
+Todas as regras (sincronização via git com o OpenCode, deploy, design) estão em AGENTS.md.
+Resumo: `git pull --rebase origin main` antes de trabalhar; ao terminar, commit, entrada no CHANGELOG.md e `git push origin main`.

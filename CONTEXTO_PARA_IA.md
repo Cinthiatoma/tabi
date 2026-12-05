@@ -1,5 +1,7 @@
 # Tabi: contexto para a IA
 
+> Regras de trabalho para IA (git pull antes, commit e push depois, deploy, design): veja **AGENTS.md**.
+
 App web de planejamento de viagens (roteiros) da Cinthia, em HTML/JS puro e instalável como PWA.
 Foi usado para planejar a viagem ao Japão de jan/fev 2027.
 

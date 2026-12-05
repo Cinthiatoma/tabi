@@ -1,0 +1,19 @@
+# Changelog
+
+Registro curto do que mudou, para o Claude e o OpenCode saberem o que o outro fez.
+Entrada nova no topo: `- AAAA-MM-DD · Quem (Claude/OpenCode) · o que mudou`.
+Detalhes completos: `git log`.
+
+## 2026-12
+- 2026-12-05 · Claude · Amplia AGENTS.md (estrutura, deploy, design) e cria este CHANGELOG para sincronizar Claude e OpenCode via git.
+- 2026-12-05 · OpenCode · Cria AGENTS.md e CLAUDE.md com a convenção de sincronização (hook post-commit faz push no Mac).
+- 2026-12-05 · OpenCode · Adiciona skill frontend-design em `.opencode/skills/`.
+- 2026-12-05 · OpenCode · Documenta o projeto (PROJETO.md, CONTEXTO_PARA_IA.md, README com link do app).
+- 2026-12-05 · Claude · Menu com aba ativa escura e faixa inferior nos dias do roteiro.
+- 2026-12-05 · Claude · Análise do especialista via função no Supabase.
+- 2026-12-04 · Claude · Carteira (ingressos e embarques); despesas em ienes com cotação do dia; botão + em Despesas; app recarrega sozinho com versão nova; cartão de troca de hotel no roteiro.
+- 2026-12-02 · Claude · Ajustes em Reservas e Roteiro; barra de status sólida no iPhone.
+
+## 2026-11
+- 2026-11-30 · Claude · Status de pagamento nas Reservas; Option+Enter nas observações; correção na edição das pendências.
+- 2026-11-29 · Claude · Tabi com dados no Supabase (migração concluída); marca com o pingo laranja no i.
