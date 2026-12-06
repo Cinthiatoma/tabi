@@ -1240,7 +1240,7 @@ header button.hbadge2{cursor:pointer;font:inherit}
 nav.tabs button.active{background:var(--primary)!important;color:#fff!important}
 nav.tabs button.active .mi{fill:#fff}
 /* 2026-12-05: menu inferior mais baixo (largura mantida em 520px) */
-nav.tabs .wrap{max-width:520px;padding:4px}
+nav.tabs .wrap{max-width:520px;padding:4px;border-radius:12px}
 nav.tabs button{padding:3px 0 2px;gap:2px}
 nav.tabs button .mi{width:18px;height:18px}
 nav.tabs button .tl{line-height:1.1}
@@ -1278,7 +1278,7 @@ nav.tabs button .tl{line-height:1.1}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796518786";
+const APP_VER="1796518873";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
