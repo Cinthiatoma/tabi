@@ -5,6 +5,7 @@ Entrada nova no topo: `- AAAA-MM-DD · Quem (Claude/OpenCode) · o que mudou`.
 Detalhes completos: `git log`.
 
 ## 2026-12
+- 2026-12-05 · OpenCode · Reavaliação do menu inferior: remove desfoque morto (fundo é opaco), mantém cores atuais, altura 54px e raio 12px.
 - 2026-12-05 · OpenCode · Menu inferior menos arredondado (raio de 24px para 12px).
 - 2026-12-05 · OpenCode · Menu inferior mais baixo (73px para 54px), mantendo a largura de 520px.
 - 2026-12-05 · OpenCode · Menu inferior mais estreito (largura máxima de 520px para 400px).
