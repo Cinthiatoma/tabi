@@ -5,6 +5,7 @@ Entrada nova no topo: `- AAAA-MM-DD · Quem (Claude/OpenCode) · o que mudou`.
 Detalhes completos: `git log`.
 
 ## 2026-12
+- 2026-12-05 · OpenCode · Roteiro: linha do tempo não estoura mais o cartão em telas estreitas (minmax(0,1fr)) e horários alinhados com números tabulares.
 - 2026-12-05 · OpenCode · Roteiro: "Pagar até" não estoura mais o cartão de troca de hotel em telas estreitas (quebra linha).
 - 2026-12-05 · OpenCode · Reavaliação do menu inferior: remove desfoque morto (fundo é opaco), mantém cores atuais, altura 54px e raio 12px.
 - 2026-12-05 · OpenCode · Menu inferior menos arredondado (raio de 24px para 12px).

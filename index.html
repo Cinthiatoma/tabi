@@ -116,7 +116,7 @@ body.editing .ed{display:inline-flex}
 .tl{margin:6px 0 0;padding:0;list-style:none}
 .tl li{display:grid;grid-template-columns:86px 1fr auto;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);align-items:start}
 .tl li:last-child{border-bottom:0}
-.tl .t{font-weight:700;font-size:var(--t-sm);color:var(--indigo);font-variant-numeric:normal}
+.tl .t{font-weight:700;font-size:var(--t-sm);color:var(--indigo);font-variant-numeric:tabular-nums}
 .tl .a{font-size:var(--t-md)}
 .tl .a small{display:block;color:var(--muted);font-size:var(--t-xs);margin-top:2px}
 .yen{color:var(--matcha);font-weight:700;white-space:nowrap}
@@ -476,7 +476,7 @@ nav.tabs button.active,.chip.active,.filter button.active,.fchips button.active,
 .exp2 .sub .pill{font-size:var(--t-xs);padding:1px 6px;margin-left:2px}
 .exp2 .eact{display:flex;align-items:center;gap:2px;justify-content:flex-end;grid-column:2}
 .exp2 .paychk{height:24px;width:58px;min-width:58px;padding:0;justify-content:center;font-size:var(--t-xs)}
-.tl li{grid-template-columns:54px 1fr auto;gap:8px}
+.tl li{grid-template-columns:54px minmax(0,1fr) auto;gap:8px}
 .tl .t{font-size:var(--t-xs);line-height:1.35}
 @media (max-width:400px){
   main,main.wrap{padding-left:12px;padding-right:12px}
@@ -1279,7 +1279,7 @@ nav.tabs button .tl{line-height:1.1}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796519205";
+const APP_VER="1796519382";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
