@@ -1286,7 +1286,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796523774";
+const APP_VER="1796584938";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -2228,6 +2228,12 @@ function runningHtml(){ return `<div class="vload"><span class="spin"></span><sp
 function dueFromPrazo(p){ const m=String(p||"").match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/); if(!m) return "";
   const dd=String(+m[1]).padStart(2,"0"), mm=String(+m[2]).padStart(2,"0"); let y=m[3]?(m[3].length===2?"20"+m[3]:m[3]):String(today().getFullYear());
   let s=y+"-"+mm+"-"+dd; if(!m[3] && s<iso(today())) s=(+y+1)+"-"+mm+"-"+dd; return okDate(s)?s:""; }
+/* título curto e claro para a pendência criada a partir de um alerta */
+function shortTaskTitle(s){ let t=String(s||"").replace(/\s+/g," ").trim();
+  const m=t.match(/^(.+?[.!?])(\s|$)/); if(m) t=m[1];
+  t=t.replace(/[.!?]+$/,"").trim();
+  if(t.length>90){ t=t.slice(0,90).replace(/\s+\S*$/,""); t+="…"; }
+  return t; }
 function valAction(act, src, i){
   const it = (src==="a"?valAuto:valAi||[])[i]; if(!it) return;
   const key=vKey(src,it);
@@ -2242,7 +2248,7 @@ function valAction(act, src, i){
   if (act==="task"){
     const lvl=LVL3(it.lvl), due=dueFromPrazo(it.when);
     mutate("tasks", arr=>{ let g=arr.find(x=>x.g==="Validação da viagem"); if(!g){ g={g:"Validação da viagem",items:[]}; arr.push(g); }
-      g.items.push({id:newId("t-"), t:String(it.title).slice(0,120), note:it.detail?String(it.detail).slice(0,300):undefined, due:due||undefined, imp:lvl==="crit"||undefined, alert:key}); });
+      g.items.push({id:newId("t-"), t:shortTaskTitle(it.title), due:due||undefined, imp:lvl==="crit"||undefined, alert:key}); });
     toast("Pendência criada"+(due?" · prazo "+ddmm(due):"")); return refreshVal();
   }
   if (act==="ign"){ mutate("dismiss", arr=>{ if(!arr.some(d=>d.k===key)) arr.push({k:key, at:iso(today())}); }); toast("Alerta ignorado"); return refreshVal(); }
