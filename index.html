@@ -1239,8 +1239,11 @@ header button.hbadge2{cursor:pointer;font:inherit}
 /* 2026-12-05: menu com aba ativa escura + dias do roteiro com faixa inferior */
 nav.tabs button.active{background:var(--primary)!important;color:#fff!important}
 nav.tabs button.active .mi{fill:#fff}
-/* 2026-12-05: menu inferior mais estreito */
-nav.tabs .wrap{max-width:400px}
+/* 2026-12-05: menu inferior mais baixo (largura mantida em 520px) */
+nav.tabs .wrap{max-width:520px;padding:4px}
+nav.tabs button{padding:3px 0 2px;gap:2px}
+nav.tabs button .mi{width:18px;height:18px}
+nav.tabs button .tl{line-height:1.1}
 .chip{border:0!important;border-radius:10px!important;padding:8px 12px 10px;box-shadow:inset 0 -4px 0 var(--s-mid)}
 .chip.active{background:var(--primary)!important;box-shadow:inset 0 -4px 0 var(--accent)}
 .chip.swap{box-shadow:inset 0 -4px 0 var(--accent)}
@@ -1275,7 +1278,7 @@ nav.tabs .wrap{max-width:400px}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796518715";
+const APP_VER="1796518786";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
