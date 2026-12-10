@@ -1260,6 +1260,11 @@ nav.tabs button .tl{line-height:1.15}
 .evr[data-expmode]{cursor:pointer}
 .evh-r{display:flex;align-items:center;gap:6px}
 .evr[data-expmode] .chev .mi{width:18px;height:18px;color:var(--muted)}
+/* 2026-12-10: quadro por categoria mais legível (escala comum, sem caixas repetidas) */
+.crt{background:none;border:0;border-bottom:1px solid var(--outline-v);border-radius:0;padding:10px 0 8px;gap:6px}
+.crt:last-child{border-bottom:0;padding-bottom:2px}
+.crt .sbar{height:8px}
+.sbar .es,.lg3 .es{background:#E3B04B}
 /* 2026-12-10: valor das compras como coluna à direita e total por pessoa */
 .cval{margin-left:auto;font-size:13px;font-weight:400;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--on-surface)}
 .cpv{font-size:13px;font-weight:700;color:var(--on-surface);font-variant-numeric:tabular-nums}
@@ -1326,7 +1331,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796925807";
+const APP_VER="1796926035";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -2793,10 +2798,11 @@ function renderGastos(){
   const total=S(exps), pg=S(exps.filter(isPaid)), conf=S(exps.filter(e=>!isPaid(e)&&!e.est)), est=S(exps.filter(e=>!isPaid(e)&&e.est));
   const pc=v=>total?100*v/total:0;
   const tipos=[...new Set([...EXP_TYPES.filter(t=>exps.some(e=>(e.tipo||"Outros")===t)), ...exps.map(e=>e.tipo||"Outros")])];
+  const catMax = Math.max(1, ...tipos.map(t=>S(exps.filter(e=>(e.tipo||"Outros")===t))), ...bud.map(x=>+x.v||0));
   const catRows = tipos.map(t=>{ const l=exps.filter(e=>(e.tipo||"Outros")===t), a=S(l.filter(isPaid)), b=S(l.filter(e=>!isPaid(e)&&!e.est)), c=S(l.filter(e=>!isPaid(e)&&e.est)), tt=a+b+c;
-    const bp=(bud.find(x=>x.tipo===t)||{}).v||0, w=v=>tt?(100*v/Math.max(tt,bp||tt)).toFixed(1):0;
+    const bp=(bud.find(x=>x.tipo===t)||{}).v||0, w=v=>(100*v/catMax).toFixed(1);
     return {t,tt,h:`<div class="crt"><div class="crh"><span>${esc(t)}</span><b>${brl(tt)}</b></div><div class="sbar"><i class="pg" style="width:${w(a)}%"></i><i class="cf" style="width:${w(b)}%"></i><i class="es" style="width:${w(c)}%"></i></div>
-      <div class="crs">${[a?"Pago "+brl(a):"", b?"A pagar "+brl(b):"", c?"Est. "+brl(c):"", bp?"orçamento "+brl(bp):""].filter(Boolean).join(" · ")}</div></div>`}; }).sort((x,y)=>y.tt-x.tt);
+      ${(b||bp)?`<div class="crs">${[b?"A pagar "+brl(b):"", bp?"orçamento "+brl(bp):""].filter(Boolean).join(" · ")}</div>`:""}</div>`}; }).sort((x,y)=>y.tt-x.tt);
   let list = exps.slice();
   if (expFilter!=="todos") list = list.filter(e=>(e.tipo||"Outros")===expFilter);
   list.sort((a,b)=>(okDate(a.data)?a.data:"9999").localeCompare(okDate(b.data)?b.data:"9999"));
@@ -2847,11 +2853,11 @@ function respView(exps){
   exps.forEach(e=>{ const r=respOf(e); (by[r]=by[r]||[]).push(e); });
   if (!by["Sem definir"]?.length) delete by["Sem definir"];
   const sum = a => a.reduce((t,e)=>t+(+e.v||0),0);
-  const rows = Object.entries(by).map(([r,a])=>{ const t=sum(a), pg=sum(a.filter(isPaid));
+  const rows = Object.entries(by).filter(([r,a])=>a.length).map(([r,a])=>{ const t=sum(a), pg=sum(a.filter(isPaid));
     return `<details class="rsp"><summary><span class="rn">${esc(r)}</span><span class="rc">${a.length} ${a.length===1?"gasto":"gastos"}</span><b>${brl(t)}</b></summary>
       ${a.length?`<div class="rsub">pago ${brl(pg)} · a pagar ${brl(t-pg)}</div>${a.map(e=>`<div class="rit" data-exp="${esc(e.id)}"><span>${esc(e.d)}</span><span>${brl(e.v)}</span></div>`).join("")}`:`<div class="rsub">Nenhum gasto dessa pessoa.</div>`}
     </details>`; }).join("");
-  return `<details class="card rspbox" ${respOpen?"open":""} id="respBox"><summary class="h2 rsph">De quem são as despesas<span class="sp"></span><span class="chev">${mi("expand_more")}</span></summary>${rows}</details>`;
+  return `<details class="card rspbox" ${respOpen?"open":""} id="respBox"><summary class="h2 rsph">Por pessoa<span class="sp"></span><span class="chev">${mi("expand_more")}</span></summary>${rows}</details>`;
 }
 
 function renderPendencias(){
