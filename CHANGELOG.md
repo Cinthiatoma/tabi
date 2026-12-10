@@ -5,6 +5,7 @@ Entrada nova no topo: `- AAAA-MM-DD · Quem (Claude/OpenCode) · o que mudou`.
 Detalhes completos: `git log`.
 
 ## 2026-12
+- 2026-12-10 · OpenCode · Validar viagem: botão da análise do especialista movido para o topo, logo após o resumo.
 - 2026-12-10 · OpenCode · Mala: tocar na seta (ou no texto) abre o item; só o quadrado marca como embalado. Início: sai o atalho de Reservas, Carteira vira "Check-in e ingressos" sem o próximo embarque. Compras: valor do item normal, totais em negrito e um pouco maiores.
 - 2026-12-10 · OpenCode · Validar viagem: "Validar viagem" virou botão de verdade, "Refazer análise" logo após o cabeçalho e a cópia offline saiu para o Início, gerando PDF pela impressão.
 - 2026-12-10 · OpenCode · Despesas: a lista "A pagar" já abre expandida.

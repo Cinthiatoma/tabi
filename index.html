@@ -1319,7 +1319,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796924767";
+const APP_VER="1796924913";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -2329,10 +2329,10 @@ function openValidation(){
   const r=savedReview(); valAi = r ? r.items : null; valAiAt = r ? r.at : "";
   $("#valSheet").innerHTML = `<h3>🔎 Validação da viagem <button class="x" data-close="val">✕</button></h3>
     <div class="vsum" id="valSum"></div>
+    <div id="valAiFoot" style="margin:2px 0 10px"></div>
     <div class="vsec">Verificação automática <small>hotéis, noites, voos, despesas e pendências</small></div>
     <div class="card vcard" id="valAutoBox"></div>
     <div class="vsec">${mi("smart_toy")} Análise do especialista <small>Uma IA revisa tudo como especialista em viagens</small></div>
-    <div id="valAiFoot" style="margin-top:0"></div>
     <div class="card vcard" id="valAiCard"><div id="valAiStatus"></div><div id="valAiList"></div></div>
   `;
   renderValAuto(); renderValAi(); renderAiCtl();
