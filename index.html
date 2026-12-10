@@ -1293,7 +1293,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796920080";
+const APP_VER="1796923062";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -1928,8 +1928,18 @@ function hotelMoney(h){
   const txt = !aberto ? "pago" : d ? "pagar até "+ddmm(d)+"/"+d.slice(0,4) : "a pagar";
   return `<button class="rmoney ${aberto&&n<=7?"urg":""}" data-exp="${esc(e.id)}" title="Abrir a despesa">${brl(e.v)} · ${txt}</button>`;
 }
-function lancarGastoHotel(hid){
-  const h=hotelById(hid); if(!h) return;
+/* linha de pagamento de voos e outros transportes: mesmo padrão das hospedagens */
+const flightExp = f => (f && f.exp) ? get("expenses").find(y=>y.id===f.exp) : null;
+function flightMoney(L){
+  const legs = Array.isArray(L) ? L : [L], f0 = legs[0], e = legs.map(flightExp).find(Boolean);
+  if (!e) return `<p class="rmoney"><span class="muted">Sem gasto lançado</span><button class="linkbtn" data-fexp="${esc(f0.id)}">+ Lançar gasto</button></p>`;
+  const d = okDate(e.vence) ? e.vence : "", n = d ? daysUntil(d) : 999, aberto = !isPaid(e);
+  const txt = !aberto ? "pago" : d ? "pagar até "+ddmm(d)+"/"+d.slice(0,4) : "a pagar";
+  return `<button class="rmoney ${aberto&&n<=7?"urg":""}" data-exp="${esc(e.id)}" title="Abrir a despesa">${brl(e.v)} · ${txt}</button>`;
+}
+function lancarGastoVoo(fid){ const f=get("flights").find(x=>x.id===fid); if(!f) return;
+  expenseForm(null, {d:f.rota, tipo:"Transportes", onSaved:nid=>mutate("flights", arr=>{ const x=arr.find(y=>y.id===fid); if(x) x.exp=nid; })}); }
+function lancarGastoHotel(hid){ const h=hotelById(hid); if(!h) return;
   expenseForm(null, {d:h.nome, tipo:"Hotéis", onSaved:nid=>mutate("hotels", arr=>{ const x=arr.find(y=>y.id===hid); if(x) x.exp=nid; })});
 }
 function setFlightSt(f, st){ const ok = st!=="pendente"; const tk=flightTask(f); if (tk) state.done[tk.id]=ok;
@@ -2685,14 +2695,17 @@ function renderHoteis(){
     const tr=isTrain(f0), tic=tr?"train":air?"flight":"connecting_airports";
     return `<div class="vrow" data-jopen="${esc(id)}"><span class="evic">${mi(tic)}</span><div class="grow"><p class="vt">${air?air+" · ":!tr?"Voo interno · ":""}${esc(L.length>1||air?pts:f0.rota)}</p>
       <p class="vsub">${ftime(f0.d,f0.dep)} → ${ftime(fl_.d===f0.d&&fl_.arr&&f0.dep&&fl_.arr<fl_.dep?iso(new Date(D(fl_.d).getTime()+864e5)):fl_.d, fl_.arr)}${f0.loc?" · "+esc(f0.loc):""}${f0.num&&L.length===1?" · "+esc(f0.num):""}</p>
+      ${flightMoney(L)}
       ${anx.length?`<span class="cok2">${mi("attach_file")}Comprovante OK</span>`:""}</div>${stCol(stPill(stOfJ(L), L.length>1?`data-rst="j:${L.map(l=>esc(l.id)).join(",")}"`:`data-rst="f:${esc(f0.id)}"`), payTag(L.find(x=>payDue(x))||f0, stOfJ(L)))}</div>
       ${open?`<div class="vlegs">${L.map(legRow).join("")}${f0.loc?`<div class="hact"><button class="mini" data-copy="${esc(f0.loc)}">${mi("content_copy")}${esc(f0.loc)}</button>${air?`<a class="mini" href="${KLM}" target="_blank" rel="noopener" data-stop="1">KLM ↗</a>`:""}</div>`:""}${attChips(anx)}</div>`:""}`; };
   $("#v-hoteis").innerHTML = head + `
     <div class="h2">Hospedagens<span class="sp"></span><span class="hint2">Toque no status para alterar</span></div>
     ${hs.slice().sort((a,b)=>(a.ini||"").localeCompare(b.ini||"")).map(hotelCard).join("")}
     <div class="addrow"><button class="addsm" data-hotel="new">+ Hospedagem</button></div>
-    <div class="h2">Voos e trens<span class="sp"></span><button class="addsm" data-flight="new">+ Voo</button><button class="addsm" data-flight="newtrain">+ Trem</button></div>
-    <div class="card list0">${[...jrn.map((J,k)=>({d:J.legs[0].d+" "+(J.legs[0].dep||"99:99"), h:jRow(J,k)})), ...trens.map(f=>({d:f.d+" "+(f.dep||"99:99"), h:jRow({legs:[f]},0)}))].sort((a,b)=>a.d.localeCompare(b.d)).map(x=>x.h).join("") || `<div class="muted" style="padding:12px">Nenhum voo ou trem cadastrado.</div>`}</div>`;
+    <div class="h2">Voos<span class="sp"></span><button class="addsm" data-flight="new">+ Voo</button></div>
+    <div class="card list0">${jrn.map((J,k)=>jRow(J,k)).join("") || `<div class="muted" style="padding:12px">Nenhum voo cadastrado.</div>`}</div>
+    <div class="h2">Outros<span class="sp"></span><button class="addsm" data-flight="newtrain">+ Transporte</button></div>
+    <div class="card list0">${trens.map(f=>jRow({legs:[f]},0)).join("") || `<div class="muted" style="padding:12px">Nenhum outro transporte cadastrado.</div>`}</div>`;
 }
 
 let gastosMode = "gastos";
@@ -3268,6 +3281,7 @@ document.addEventListener("click", ev=>{
   if (ds.taskhotel){ ev.stopPropagation(); closeForm(); return taskToHotel(ds.taskhotel); }
   if (ds.taskday){ ev.stopPropagation(); closeForm(); return taskToDay(ds.taskday); }
   if (ds.packexp){ ev.stopPropagation(); closeForm(); return packToExpense(ds.packexp); }
+  if (ds.fexp){ ev.stopPropagation(); closeForm(); return lancarGastoVoo(ds.fexp); }
   if (ds.buyadd) return buyForm(null, ds.buyadd==="1"?"":ds.buyadd);
   if (ds.buy && !ev.target.closest(".box")) return buyForm(ds.buy);
   if (ds.buy){ mutate("compras", arr=>{ const y=arr.find(z=>z.id===ds.buy); if(y) y.ok=!y.ok; }); render(); return; }

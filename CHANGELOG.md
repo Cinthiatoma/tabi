@@ -5,6 +5,7 @@ Entrada nova no topo: `- AAAA-MM-DD · Quem (Claude/OpenCode) · o que mudou`.
 Detalhes completos: `git log`.
 
 ## 2026-12
+- 2026-12-10 · OpenCode · Reservas: listas de Voos e de Outros separadas (em vez de "Voos e trens") e botão "+ Lançar gasto" em cada transporte, que cria a despesa vinculada.
 - 2026-12-10 · OpenCode · Pendências: cada item pode virar despesa, reserva de hospedagem ou item do roteiro (na tela de edição). Mala: cada item pode virar despesa. Ao transformar, a pendência é marcada como concluída.
 - 2026-12-10 · OpenCode · Menu inferior um pouco maior (62px para 69px) e Guia Gastronômico com fundo pêssego claro.
 - 2026-12-10 · OpenCode · Reservas × Despesas: a hospedagem mostra só estadia e reserva; valor, prazo e "pago" vêm só da despesa vinculada. Tocar em "Reservado · a pagar" marca a despesa como paga; hospedagem sem despesa mostra "+ Lançar gasto"; a validação avisa hospedagem sem gasto lançado.
