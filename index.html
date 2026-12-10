@@ -1326,7 +1326,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796925605";
+const APP_VER="1796925807";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -1870,7 +1870,7 @@ function expenseForm(id, pre){
     ...(hotelDe?[{type:"hint", text:"Esta é a despesa da hospedagem “"+hotelDe.nome+"”: o nome acompanha a reserva."}]:[]),
     {type:"row", fields:[{k:"v", label:"Valor", type:"number", value:e?(e.yen||e.v):(pre.v||""), req:true},{k:"moeda", label:"Moeda", type:"select", options:[["BRL","R$ (reais)"],["JPY","¥ (ienes)"]], value:e?(e.yen?"JPY":"BRL"):(pre.moeda||"BRL")}]},
     {type:"row", fields:[{k:"tipo", label:"Tipo", type:"select", options:[...new Set([...(e?[e.tipo]:[]),...EXP_TYPES])], value:e?e.tipo:(pre.tipo||"Outros")},{k:"forma", label:"Pagamento", type:"select", options:[["","—"],...[...new Set([...(e&&e.forma?[e.forma]:[]),...PAY_FORMS])].map(x=>[x,x])], value:e?e.forma||"":""}]},
-    {type:"row", fields:[{k:"data", label:"Data da compra", type:"date", value:e?e.data:iso(today())},{k:"vence", label:"Pagar até", type:"date", value:e?e.vence||"":""}]},
+    {type:"row", fields:[{k:"data", label:"Data da compra", type:"date", value:e?(e.est?"":e.data):iso(today())},{k:"vence", label:"Pagar até", type:"date", value:e?e.vence||"":""}]},
     {k:"resp", label:"De quem", type:"select", options:[["","—"],...[...new Set([...RESP,...(e&&e.resp?[respOf(e)]:[])])].map(x=>[x,x])], value:e?(e.resp?respOf(e):""):(pre.resp||"")},
     {k:"cot", label:"Cotação usada (R$ por ¥)", value: e&&e.yen ? String(+(e.rate||(e.v/e.yen/(/crédito/i.test(e.forma||"")?1+IOF:1))).toFixed(5)).replace(".",",") : String(rate()).replace(".",",")},
     {type:"hint", text:"Em ienes: o valor em reais é calculado com a cotação do dia da compra (no crédito soma IOF de 3,5%)."},
@@ -1887,7 +1887,7 @@ function expenseForm(id, pre){
     const nid = id || newId("e-");
     mutate("expenses", arr=>{
       const i = arr.findIndex(x=>x.id===nid);
-      const it = Object.assign(i>=0?arr[i]:{id:nid}, {d:hotelDe?hotelDe.nome:v.d, v:Math.round(val*100)/100, tipo:v.tipo, data:v.data||undefined, vence:v.vence||undefined, est:v.est||undefined, resp:(v.resp||"").trim()||undefined, forma:v.forma||undefined, yen:yen||undefined, rate:yen?+rUsed.toFixed(5):undefined, rateDate:yen?rDate:undefined});
+      const it = Object.assign(i>=0?arr[i]:{id:nid}, {d:hotelDe?hotelDe.nome:v.d, v:Math.round(val*100)/100, tipo:v.tipo, data:v.est?undefined:(v.data||undefined), vence:v.vence||undefined, est:v.est||undefined, resp:(v.resp||"").trim()||undefined, forma:v.forma||undefined, yen:yen||undefined, rate:yen?+rUsed.toFixed(5):undefined, rateDate:yen?rDate:undefined});
       if (i<0) arr.push(it);
     });
     // despesa de uma hospedagem: a descrição é o nome da reserva
@@ -1896,6 +1896,7 @@ function expenseForm(id, pre){
   }, onDelete:e?()=>deleteExpense(id):null,
   deleteNote: e && get("hotels").some(h=>h.exp===id) ? "A hospedagem continua na aba Reservas, sem esta despesa vinculada." : ""});
   if (e && e.yen && e.rateDate){ $("#theForm").dataset.rdate=e.rateDate; $("#theForm").dataset.rinfo="cotação de "+ddmm(e.rateDate)+"/"+e.rateDate.slice(0,4); }
+  { const estEl=$("#theForm [name=est]"); if (estEl) estEl.addEventListener("change", ()=>{ if (estEl.checked){ const d=$("#theForm [name=data]"); if (d) d.value=""; } }); }
   cotSync(false);
 }
 function deleteExpense(id){

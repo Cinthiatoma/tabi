@@ -5,6 +5,7 @@ Entrada nova no topo: `- AAAA-MM-DD · Quem (Claude/OpenCode) · o que mudou`.
 Detalhes completos: `git log`.
 
 ## 2026-12
+- 2026-12-10 · OpenCode · Despesa: ao marcar "Valor estimado", a data da compra é limpa e não é salva.
 - 2026-12-10 · OpenCode · Despesas: o card "Gastos da viagem" agora abre os Detalhes (mesmo gráfico pago/a pagar/estimado, despesas por pessoa e por categoria). O card "De quem são as despesas" saiu do Resumo.
 - 2026-12-10 · OpenCode · Reservas: o botão "+ Lançar gasto" dos transportes aparece só nos que ainda não foram comprados (os já comprados têm o gasto em Despesas).
 - 2026-12-10 · OpenCode · Roteiro: botão de editar o dia com fundo azul-marinho e ícone branco (mais visível).
