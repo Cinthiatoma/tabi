@@ -1293,7 +1293,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796919853";
+const APP_VER="1796920080";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -1668,7 +1668,7 @@ function openForm(cfg){
     if (fl.type==="row") return `<div class="row2">${fl.fields.map(field).join("")}</div>`;
     if (fl.type==="hint") return `<div class="hint">${esc(fl.text)}</div>`;
     if (fl.type==="when") return whenField(fl);
-    if (fl.type==="btn") return `<button type="button" class="btn ghost fbtn" data-${fl.act}="${esc(fl.id)}">${mi("payments")} ${esc(fl.label)}</button>`;
+    if (fl.type==="btn") return `<button type="button" class="btn ghost fbtn" data-${fl.act}="${esc(fl.id)}">${mi(fl.icon||"payments")} ${esc(fl.label)}</button>`;
     if (fl.type==="sec") return `<div class="fsec">${esc(fl.label)}</div>`;
     if (fl.type==="toggles") return `<div class="tgl-row">${fl.fields.map(t=>`<label class="tgl"><input type="checkbox" name="${t.k}" ${t.value?"checked":""}><span>${esc(t.label)}</span></label>`).join("")}</div>`;
     return field(fl);
@@ -1738,6 +1738,23 @@ document.addEventListener("submit", ev=>{
 });
 
 /* ===================== FORMS POR TIPO ===================== */
+/* 2026-12-10: transformar pendência/mala em despesa, reserva ou item do roteiro */
+const taskById = id => get("tasks").flatMap(g=>g.items).find(x=>x.id===id);
+function marcarTarefaFeita(id){ if(!taskById(id)) return; state.done[id]=true; save(); }
+function taskToExpense(id){ const t=taskById(id); if(!t) return; expenseForm(null,{d:t.t, tipo:"Outros", onSaved:()=>marcarTarefaFeita(id)}); }
+function taskToHotel(id){ const t=taskById(id); if(!t) return; hotelForm(null,{nome:t.t, onSaved:()=>marcarTarefaFeita(id)}); }
+function taskToDay(id){ const t=taskById(id); if(!t) return;
+  const dias=get("days"); const idx=okDate(t.due)?Math.max(0,dias.findIndex(x=>x.d===t.due)):0;
+  openForm({title:"Virar item do roteiro", fields:[
+    {k:"dia", label:"Dia", type:"select", options:dias.map((x,i)=>[String(i), ddmm(x.d)+" · "+x.cidade]), value:String(idx)},
+    {type:"row", fields:[{k:"hora", label:"Horário", value:""},{k:"txt", label:"Atividade", value:t.t, req:true}]}
+  ], onSave:v=>{
+    const i=+v.dia; if(!dias[i]) return "Escolha o dia"; if(!v.txt) return "Escreva a atividade";
+    mutate("days", arr=>{ const dd=arr[i]; dd.tl=(dd.tl||[]).slice(); dd.tl.push([v.hora||"", v.txt, ""]); dd.tl.sort((a,b)=>String(a[0]||"99").localeCompare(String(b[0]||"99"))); });
+    marcarTarefaFeita(id);
+  }});
+}
+function packToExpense(id){ const p=get("pack").flatMap(g=>g.items).find(x=>x.id===id); if(!p) return; expenseForm(null,{d:p.t, tipo:"Outros"}); }
 function taskForm(id, focusDue){
   setTimeout(()=>{ if(!focusDue) return; const el=$("#theForm input[name=due]"); if(el){ el.focus(); try{ el.showPicker&&el.showPicker(); }catch(e){} } },80);
   const groups = get("tasks").map(g=>g.g);
@@ -1748,7 +1765,11 @@ function taskForm(id, focusDue){
     {type:"row", fields:[{k:"due", label:"Prazo", type:"date", value:item?item.due:""},{k:"resp", label:"Responsável", value:item?item.resp||"":"", list:people(), ph:"Opcional"}]},
     {k:"g", label:"Categoria", value:grp, list:groups},
     {type:"toggles", fields:[{k:"imp", label:"★ Importante", value:item?!!item.imp:false},{k:"done", label:"✓ Concluída", value:item?isDone(item):false}]},
-    {k:"note", label:"Observação", type:"textarea", value:item?item.note:"", ph:"Opcional", cls:"short"}
+    {k:"note", label:"Observação", type:"textarea", value:item?item.note:"", ph:"Opcional", cls:"short"},
+    ...(item?[{type:"sec", label:"Transformar em"},
+      {type:"btn", label:"Despesa", icon:"payments", act:"taskexp", id:item.id},
+      {type:"btn", label:"Reserva de hospedagem", icon:"hotel", act:"taskhotel", id:item.id},
+      {type:"btn", label:"Item do roteiro", icon:"route", act:"taskday", id:item.id}]:[])
   ], onSave:v=>{
     if (!v.t) return "Escreva a pendência";
     const g = v.g || "Outros", nid = id || newId("t-");
@@ -1778,7 +1799,8 @@ function packForm(id){
   openForm({title:item?"Editar item da mala":"Novo item da mala", fields:[
     {k:"t", label:"Item", value:item?item.t:"", req:true},
     {k:"g", label:"Categoria (escolha ou digite uma nova)", value:grp, list:groups},
-    {k:"resp", label:"De quem é (opcional)", value:item?item.resp||"":"", list:people(), ph:"Ex.: Junior"}
+    {k:"resp", label:"De quem é (opcional)", value:item?item.resp||"":"", list:people(), ph:"Ex.: Junior"},
+    ...(item?[{type:"btn", label:"Virar despesa", icon:"payments", act:"packexp", id:item.id}]:[])
   ], onSave:v=>{
     if (!v.t) return "Escreva o item";
     const g=v.g||"Outros", nid=id||newId("m-");
@@ -1849,12 +1871,13 @@ function deleteExpense(id){
   delete state.paid[id]; save();
 }
 
-function hotelForm(id){
+function hotelForm(id, pre){
+  pre = (!id && pre) || {};
   const h = id ? hotelById(id) : null;
   const e = h && h.exp ? get("expenses").find(x=>x.id===h.exp) : null;
   openForm({title:h?"Editar hospedagem":"Nova hospedagem", fields:[
     {type:"sec", label:"Estadia"},
-    {k:"nome", label:"Hotel", value:h?h.nome:"", req:true},
+    {k:"nome", label:"Hotel", value:h?h.nome:(pre.nome||""), req:true},
     {type:"row", fields:[{k:"cidade", label:"Cidade", value:h?h.cidade:"", list:["Tóquio","Hakone","Kyoto","Osaka","Tomamu","Kosai"]},{k:"quartos", label:"Quartos", type:"number", value:h?h.quartos:1}]},
     {type:"row", fields:[{k:"ini", label:"Check-in", type:"date", value:h?h.ini:"2027-01-19", req:true},{k:"fim", label:"Check-out", type:"date", value:h?h.fim:"2027-01-20", req:true}]},
     {type:"row", fields:[{k:"cin", label:"Hora check-in", type:"time", value:h?h.cin||"":""},{k:"cout", label:"Hora check-out", type:"time", value:h?h.cout||"":""}]},
@@ -1881,6 +1904,7 @@ function hotelForm(id){
       arr.sort((a,b)=>a.ini.localeCompare(b.ini));
     });
     { const hh=get("hotels").find(x=>x.id===nid); if (hh&&hh.exp) mutate("expenses", arr=>{ const x=arr.find(y=>y.id===hh.exp); if(x) x.d=hh.nome; }); }
+    if (pre.onSaved) pre.onSaved(nid);
   }, onDelete:h?()=>{ mutate("hotels", arr=>{ const i=arr.findIndex(x=>x.id===id); if(i>=0) arr.splice(i,1); }); }:null,
   deleteNote:"Os gastos desta hospedagem continuam na aba Gastos."});
 }
@@ -3240,6 +3264,10 @@ document.addEventListener("click", ev=>{
   if (ds.lmode){ listMode=ds.lmode; renderPendencias(); renderHeader(); return; }
   if (ds.gmode){ gastosMode=ds.gmode; renderGastos(); renderHeader(); return; }
   if (ds.buyexp){ ev.stopPropagation(); return buyToExpense(ds.buyexp); }
+  if (ds.taskexp){ ev.stopPropagation(); closeForm(); return taskToExpense(ds.taskexp); }
+  if (ds.taskhotel){ ev.stopPropagation(); closeForm(); return taskToHotel(ds.taskhotel); }
+  if (ds.taskday){ ev.stopPropagation(); closeForm(); return taskToDay(ds.taskday); }
+  if (ds.packexp){ ev.stopPropagation(); closeForm(); return packToExpense(ds.packexp); }
   if (ds.buyadd) return buyForm(null, ds.buyadd==="1"?"":ds.buyadd);
   if (ds.buy && !ev.target.closest(".box")) return buyForm(ds.buy);
   if (ds.buy){ mutate("compras", arr=>{ const y=arr.find(z=>z.id===ds.buy); if(y) y.ok=!y.ok; }); render(); return; }
