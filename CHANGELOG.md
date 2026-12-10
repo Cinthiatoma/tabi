@@ -5,6 +5,8 @@ Entrada nova no topo: `- AAAA-MM-DD · Quem (Claude/OpenCode) · o que mudou`.
 Detalhes completos: `git log`.
 
 ## 2026-12
+- 2026-12-10 · OpenCode · Validar viagem: "Validar viagem" virou botão de verdade, "Refazer análise" logo após o cabeçalho e a cópia offline saiu para o Início, gerando PDF pela impressão.
+- 2026-12-10 · OpenCode · Despesas: a lista "A pagar" já abre expandida.
 - 2026-12-10 · OpenCode · Despesas reformulada: topo enxuto (um total, uma barra, valores na legenda), faixa de pagamentos recolhível, lista única agrupada por mês e nova aba Categorias (com Orçamento).
 - 2026-12-10 · OpenCode · Mala: itens com seta à direita, seguindo o padrão visual das outras listas (indica que abre para editar).
 - 2026-12-10 · OpenCode · Lista de compras: valor como coluna à direita (em vez de comentário embaixo), total por pessoa no cabeçalho de cada uma e remoção da linha explicativa de conversão/médias.

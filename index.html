@@ -1265,6 +1265,21 @@ nav.tabs button .tl{line-height:1.15}
 .hero span{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .paystrip{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;color:inherit;padding:11px 14px;margin:0 0 10px;cursor:pointer}
 .paystrip svg{width:18px;height:18px;flex:0 0 18px;color:var(--muted)}
+/* 2026-12-10: Validar viagem como botão de verdade */
+.vin{background:var(--primary);color:#fff;border:0;border-radius:12px;padding:12px 14px;margin-top:12px}
+.vin b{color:#fff}
+.vin .chev{margin-left:4px;color:#fff}
+.vin .chev .mi{color:#fff}
+.vin .vn,.vin .vn.ok{background:rgba(255,255,255,.2);color:#fff}
+.vin .mi{color:#fff}
+/* 2026-12-10: cópia offline impressa em PDF */
+#printOffline{display:none}
+@media print{
+  @page{margin:12mm}
+  body.printing > *:not(#printOffline){display:none!important}
+  body.printing #printOffline{display:block!important}
+  body.printing #printOffline nav{display:none}
+}
 /* 2026-12-10: item da mala com seta, indicando que abre para editar */
 .check .chev{flex:0 0 auto;align-self:center;color:var(--muted);display:inline-flex}
 /* 2026-12-10: linha de pagamento das hospedagens em Reservas */
@@ -1304,7 +1319,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796923907";
+const APP_VER="1796924456";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -2296,13 +2311,17 @@ nav a{display:inline-block;margin:4px 6px 0 0;font-size:13px;color:#071836}`;
   H.push(`</body></html>`);
   return H.join("\n");
 }
-async function downloadOffline(){
-  const html=offlineHTML(), t=iso(today()), name=`Japao-2027-offline-${t.slice(8,10)}-${t.slice(5,7)}.html`;
-  let dl=null; try{ dl = await claude.use("downloads"); }catch(e){}
-  if (dl){ try{ await dl.save({filename:name, data:new Blob([html],{type:"text/html"})}); toast("Cópia offline salva"); return; }
-    catch(err){ if (err && err.code==="declined") return; } }
-  try{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([html],{type:"text/html"})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); toast("Cópia offline gerada"); }
-  catch(e){ toast("Não foi possível baixar aqui"); }
+function downloadOffline(){
+  const html=offlineHTML();
+  const bodyM=html.match(/<body>([\s\S]*)<\/body>/), cssM=html.match(/<style>([\s\S]*?)<\/style>/);
+  const holder=document.createElement("div"); holder.id="printOffline";
+  holder.innerHTML=`<style>${(cssM?cssM[1]:"").replace(/(^|})\s*body\s*\{/g,"$1#printOffline{")}</style>${bodyM?bodyM[1]:html}`;
+  document.body.appendChild(holder); document.body.classList.add("printing");
+  const cleanup=()=>{ document.body.classList.remove("printing"); holder.remove(); };
+  window.addEventListener("afterprint", cleanup, {once:true});
+  setTimeout(()=>{ try{ window.print(); }catch(e){ cleanup(); toast("Não foi possível abrir a impressão"); } }, 100);
+  setTimeout(cleanup, 120000);
+  toast("Na impressão, escolha “Salvar em PDF”");
 }
 function openValidation(){
   valOpen=true; $("#ov-val").classList.add("open");
@@ -2313,11 +2332,9 @@ function openValidation(){
     <div class="vsec">Verificação automática <small>hotéis, noites, voos, despesas e pendências</small></div>
     <div class="card vcard" id="valAutoBox"></div>
     <div class="vsec">${mi("smart_toy")} Análise do especialista <small>Uma IA revisa tudo como especialista em viagens</small></div>
+    <div id="valAiFoot" style="margin-top:0"></div>
     <div class="card vcard" id="valAiCard"><div id="valAiStatus"></div><div id="valAiList"></div></div>
-    <div id="valAiFoot" style="margin-top:10px"></div>
-    <div class="vsec">📄 Cópia offline <small>roteiro, reservas, voos e trens e pendências abertas</small></div>
-    <div class="card vcard"><div class="muted" style="font-size:var(--t-sm);margin-bottom:10px">Gera agora um arquivo único com os dados atuais. Salve no app Arquivos do iPhone: ele abre sem internet. Gere de novo perto do embarque.</div>
-      <button class="btn pri" data-offline="1" style="width:100%">${mi("download")} Baixar cópia offline (HTML)</button></div>`;
+  `;
   renderValAuto(); renderValAi(); renderAiCtl();
   if (valRunning){ const st=$("#valAiStatus"), f=$("#valAiFoot"), c=$("#valAiCard"); if(st) st.innerHTML=runningHtml(); if(f) f.innerHTML=""; if(c) c.style.display=""; }
 }
@@ -2558,6 +2575,7 @@ function renderInicio(){
     <div class="hsub">Importantes (★) primeiro, depois por prazo mais próximo.</div>
     <div class="card list0">${urg.length ? urg.map(x=>`<div class="urow" data-task="${esc(x.id)}"><button class="cbox" data-taskchk="${esc(x.id)}" aria-label="Concluir"></button><div class="grow"><div class="ut">${x.imp?`<span class="stari">${mi("star")}</span> `:""}${esc(x.t)}</div>${x.note?`<div class="un">${esc(x.note.split("\n")[0]).slice(0,110)}</div>`:""}</div>${dueLbl(x)}</div>`).join("") : `<div class="muted" style="padding:12px">Nada pendente. 🎉</div>`}</div>
     <button class="card shortcut" data-tab="hoteis"><span class="sc-ic">${mi("confirmation_number")}</span><span class="grow"><b>Reservas e comprovantes</b><small>${hs.length} hotéis, ${get("flights").length} voos e trens · ${[...hs,...get("flights")].filter(x=>(x.anexos||[]).length).length} com comprovante</small></span><span class="muted">${mi("chevron_right")}</span></button>
+    <button class="card shortcut" data-offline="1"><span class="sc-ic">${mi("download")}</span><span class="grow"><b>Baixar cópia offline</b><small>PDF com roteiro, reservas e pendências</small></span><span class="muted">${mi("chevron_right")}</span></button>
 `;
   const now = document.querySelector("#routeStrip .stop.now"); if (now) now.scrollIntoView({inline:"center",block:"nearest"});
 }
@@ -2760,7 +2778,7 @@ function buyForm(id, who){
     else mutate("compras", arr=>arr.push({id:newId("c-"), t, resp, pv, pm}));
   }, onDelete:x?()=>mutate("compras", arr=>{ const i=arr.findIndex(z=>z.id===id); if(i>=0) arr.splice(i,1); }):null});
 }
-let estOpen = {}, expMode = "resumo", payOpen = false;
+let estOpen = {}, expMode = "resumo", payOpen = true;
 function renderGastos(){
   const exps = get("expenses"), bud = get("budget");
   const S = l=>l.reduce((a,e)=>a+(+e.v||0),0);
