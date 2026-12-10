@@ -1319,7 +1319,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796924913";
+const APP_VER="1796925021";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -2750,7 +2750,6 @@ function renderCompras(){
     <div class="h2">Lista de compras <small>(${it.length})</small></div>
     <div class="card sumrow ctot"><div><b>${brl(prevBRL)}</b><span>total</span></div><div><b>${it.length-done}</b><span>a comprar</span></div><div><b>${done}</b><span>comprados</span></div></div>
     ${rows}
-    <div class="hsub">Toque no quadrado para marcar como comprado ou no item para editar.</div>
     ${lojas.length?`<div class="h2">Lojas no roteiro</div>${lojas.map(d=>`<div class="card shop" data-goday="${get("days").indexOf(d)}"><div class="shh">${ddmm(d.d)} · ${esc(d.titulo)}</div>
       ${d.lista&&d.lista.length?`<div class="shl">${d.lista.map(esc).join(", ")}</div>`:""}${(d.enderecos||[]).map(([n,a])=>`<div class="shl"><b>${esc(n)}</b>${a?` — ${esc(a)}`:""}</div>`).join("")}</div>`).join("")}`:""}
     <div class="card taxfree"><b>Tax-free com passaporte</b><span>Desde 01/11/2026: paga-se com imposto na loja (mín. ¥5.000 na mesma loja e dia) e o reembolso é feito em Narita, na alfândega, antes do check-in. Leve as compras com você.</span></div>`;
