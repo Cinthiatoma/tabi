@@ -1157,8 +1157,8 @@ body.noscroll{overflow:hidden}
 .cpn{font-size:12px;padding:2px 8px;border-radius:9999px;background:var(--s-mid);color:var(--on-surface-v);font-variant-numeric:tabular-nums}
 .cph .sp{flex:1}
 .cpe{font-size:13px;color:var(--on-surface-v);padding:10px 14px;border:1px dashed var(--outline-v);border-radius:12px}
-/* 2026-12-10: Guia Gastronômico em destaque com fundo amarelo claro; o ícone segue verde */
-.guiac{width:100%;margin:0 0 12px;background:#FFF3C4;border-color:#F2E1A0}
+/* 2026-12-10: Guia Gastronômico em destaque com fundo pêssego claro; o ícone segue verde */
+.guiac{width:100%;margin:0 0 12px;background:#FDF1E4;border-color:transparent}
 .xchev{display:inline-grid;place-items:center;color:var(--on-surface-v);transition:transform .2s}.xchev .mi{width:22px;height:22px}.xchev.up{transform:rotate(180deg)}
 .esum{align-items:center}.esum .xr{flex-direction:row!important;align-items:center;gap:6px}
 .clanc{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--outline-v);background:var(--s-lowest);color:var(--primary);border-radius:9999px;padding:6px 10px;font:600 12px var(--font);cursor:pointer}
@@ -1249,9 +1249,9 @@ nav.tabs button.active .mi{fill:#fff}
 .daychips .chip span{line-height:1.2}
 .daychips .chip b{line-height:1.05}
 
-nav.tabs .wrap{max-width:520px;padding:5px;border-radius:12px;background:var(--s-low);border:1px solid var(--outline-v);box-shadow:0 6px 16px rgba(7,24,54,.10);backdrop-filter:none;-webkit-backdrop-filter:none}
-nav.tabs button{padding:4px 0 3px;gap:3px}
-nav.tabs button .mi{width:20px;height:20px}
+nav.tabs .wrap{max-width:520px;padding:6px;border-radius:12px;background:var(--s-low);border:1px solid var(--outline-v);box-shadow:0 6px 16px rgba(7,24,54,.10);backdrop-filter:none;-webkit-backdrop-filter:none}
+nav.tabs button{padding:5px 0 4px;gap:4px}
+nav.tabs button .mi{width:22px;height:22px}
 nav.tabs button .tl{line-height:1.15}
 /* 2026-12-10: total previsto das compras no cabeçalho da lista */
 .ctot{grid-template-columns:1.5fr 1fr 1fr;padding:12px 4px;margin:0 0 6px}
@@ -1293,7 +1293,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796919556";
+const APP_VER="1796919853";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
