@@ -5,6 +5,7 @@ Entrada nova no topo: `- AAAA-MM-DD · Quem (Claude/OpenCode) · o que mudou`.
 Detalhes completos: `git log`.
 
 ## 2026-12
+- 2026-12-10 · OpenCode · Despesas reformulada: topo enxuto (um total, uma barra, valores na legenda), faixa de pagamentos recolhível, lista única agrupada por mês e nova aba Categorias (com Orçamento).
 - 2026-12-10 · OpenCode · Mala: itens com seta à direita, seguindo o padrão visual das outras listas (indica que abre para editar).
 - 2026-12-10 · OpenCode · Lista de compras: valor como coluna à direita (em vez de comentário embaixo), total por pessoa no cabeçalho de cada uma e remoção da linha explicativa de conversão/médias.
 - 2026-12-10 · OpenCode · Reservas: cartões de hospedagem e transporte sem preço/pago, comprovante e anexos; só o botão "+ Lançar gasto" quando não há despesa vinculada.

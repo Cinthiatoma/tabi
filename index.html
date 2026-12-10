@@ -1259,6 +1259,12 @@ nav.tabs button .tl{line-height:1.15}
 /* 2026-12-10: valor das compras como coluna à direita e total por pessoa */
 .cval{margin-left:auto;font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--on-surface)}
 .cpv{font-size:12px;font-weight:600;color:var(--on-surface-v);font-variant-numeric:tabular-nums}
+/* 2026-12-10: Despesas · topo enxuto, faixa de pagamentos recolhível e aba Categorias */
+.hero{display:flex;align-items:baseline;gap:8px;margin:2px 0 8px}
+.hero b{font-size:clamp(24px,7vw,30px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hero span{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.paystrip{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;color:inherit;padding:11px 14px;margin:0 0 10px;cursor:pointer}
+.paystrip svg{width:18px;height:18px;flex:0 0 18px;color:var(--muted)}
 /* 2026-12-10: item da mala com seta, indicando que abre para editar */
 .check .chev{flex:0 0 auto;align-self:center;color:var(--muted);display:inline-flex}
 /* 2026-12-10: linha de pagamento das hospedagens em Reservas */
@@ -1298,7 +1304,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796923671";
+const APP_VER="1796923907";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -2754,12 +2760,12 @@ function buyForm(id, who){
     else mutate("compras", arr=>arr.push({id:newId("c-"), t, resp, pv, pm}));
   }, onDelete:x?()=>mutate("compras", arr=>{ const i=arr.findIndex(z=>z.id===id); if(i>=0) arr.splice(i,1); }):null});
 }
-let estOpen = {};
+let estOpen = {}, expMode = "resumo", payOpen = false;
 function renderGastos(){
   const exps = get("expenses"), bud = get("budget");
   const S = l=>l.reduce((a,e)=>a+(+e.v||0),0);
   const total=S(exps), pg=S(exps.filter(isPaid)), conf=S(exps.filter(e=>!isPaid(e)&&!e.est)), est=S(exps.filter(e=>!isPaid(e)&&e.est));
-  const pc=v=>total?100*v/total:0, f1=v=>v.toLocaleString("pt-BR",{maximumFractionDigits:1});
+  const pc=v=>total?100*v/total:0;
   const tipos=[...new Set([...EXP_TYPES.filter(t=>exps.some(e=>(e.tipo||"Outros")===t)), ...exps.map(e=>e.tipo||"Outros")])];
   const catRows = tipos.map(t=>{ const l=exps.filter(e=>(e.tipo||"Outros")===t), a=S(l.filter(isPaid)), b=S(l.filter(e=>!isPaid(e)&&!e.est)), c=S(l.filter(e=>!isPaid(e)&&e.est)), tt=a+b+c;
     const bp=(bud.find(x=>x.tipo===t)||{}).v||0, w=v=>tt?(100*v/Math.max(tt,bp||tt)).toFixed(1):0;
@@ -2768,25 +2774,25 @@ function renderGastos(){
   let list = exps.slice();
   if (expFilter!=="todos") list = list.filter(e=>(e.tipo||"Outros")===expFilter);
   list.sort((a,b)=>(okDate(a.data)?a.data:"9999").localeCompare(okDate(b.data)?b.data:"9999"));
-  $("#v-gastos").innerHTML = `<button class="wfab efab" data-exp="new" aria-label="Nova despesa" title="Nova despesa">${mi("add")}</button>
+  const fab = `<button class="wfab efab" data-exp="new" aria-label="Nova despesa" title="Nova despesa">${mi("add")}</button>`;
+  const seg = `<div class="seg"><button data-expmode="resumo" class="${expMode==="resumo"?"active":""}">Resumo</button><button data-expmode="categorias" class="${expMode==="categorias"?"active":""}">Categorias</button></div>`;
+  if (expMode==="categorias"){
+    $("#v-gastos").innerHTML = fab + seg + `<div class="card">
+      <div class="evh"><h4>Por categoria</h4><button class="linkbtn" data-budget="1">${bud.length?"Orçamento":"+ Orçamento"}</button></div>
+      ${catRows.length?catRows.map(r=>r.h).join(""):`<div class="muted">Nenhuma despesa ainda.</div>`}</div>`;
+    return;
+  }
+  $("#v-gastos").innerHTML = fab + seg + `
     <div class="card evr">
-      <div class="evh"><h3>Estimativas vs. Real</h3><span class="tag ok">${f1(pc(pg))}% quitado</span></div>
-      <div class="k4">
-        <div><span>Total previsto</span><b>${brl(total)}</b></div>
-        <div><span>Total gasto (real)</span><b class="ok">${brl(pg)}</b></div>
-        <div><span>Saldo restante</span><b class="bad">${brl(total-pg)}</b></div>
-        <div><span>Pago + confirmado</span><b>${f1(pc(pg+conf))}%</b></div>
-      </div>
+      <div class="evh"><h3>Gastos da viagem</h3><span class="tag ok">${Math.round(pc(pg))}% pago</span></div>
+      <div class="hero"><b>${brl(total)}</b><span>previsto</span></div>
       <div class="sbar big"><i class="pg" style="width:${pc(pg).toFixed(1)}%"></i><i class="cf" style="width:${pc(conf).toFixed(1)}%"></i><i class="es" style="width:${pc(est).toFixed(1)}%"></i></div>
-      <div class="lg3"><span><i class="pg"></i>Pago ${Math.round(pc(pg))}%</span><span><i class="cf"></i>Conf. ${Math.round(pc(conf))}%</span><span><i class="es"></i>Est. ${Math.round(pc(est))}%</span></div>
-      <div class="evsep"></div>
-      <div class="evh catx" data-estopen="cat:all"><h4>Por categoria</h4><button class="linkbtn" data-budget="1">${bud.length?"Orçamento":"+ Orçamento"}</button><span class="xchev ${estOpen["cat:all"]?"up":""}">${mi("expand_more")}</span></div>
-      ${estOpen["cat:all"]?catRows.map(r=>r.h).join(""):""}
+      <div class="lg3"><span><i class="pg"></i>Pago ${brl(pg)}</span><span><i class="cf"></i>A pagar ${brl(conf)}</span><span><i class="es"></i>Estimado ${brl(est)}</span></div>
     </div>
     ${respView(exps)}
     ${payAgenda()}
     <div class="filter chipsx">${[["todos","Todos"],...["Passagens","Hotéis","Ski","Passeios","Refeições","Transportes","Outros"].concat(["Compras","Roupas","Presentes","Eletrônicos"].filter(t=>exps.some(e=>e.tipo===t))).map(t=>[t,t])].map(([k,l])=>`<button data-filter="${esc(k)}" class="${expFilter===k?"active":""}">${esc(l)}</button>`).join("")}</div>
-    ${expSections(list)}`;
+    ${expList(list)}`;
 }
 function expRow(e){ const p=isPaid(e);
   const br = x => x.slice(8,10)+"/"+x.slice(5,7)+"/"+x.slice(0,4);
@@ -2796,19 +2802,15 @@ function expRow(e){ const p=isPaid(e);
   return `<div class="xrow" data-exp="${esc(e.id)}" title="Toque para editar">
       <div class="grow"><div class="xn">${esc(e.d)}</div><div class="xs">${[sub, e.yen?esc(jpy(e.yen))+(e.rate?` (1¥ = R$${String(e.rate).replace(".",",")}${e.rateDate?" de "+ddmm(e.rateDate):""})`:""):"", who?esc(who):""].filter(Boolean).join(" · ")}</div></div>
       <div class="xr"><b>${brl(e.v)}</b>${e.est?`<span class="tag mute">estimativa</span>`:`<button class="tag ${p?"ok":"bad"}" data-pay="${esc(e.id)}">${p?"Pago":"A pagar"}</button>`}</div></div>`; }
-function expSections(list){
+function expList(list){
   if (!list.length) return `<div class="card"><div class="muted">Nenhuma despesa aqui.</div></div>`;
-  const S = l => l.reduce((a,e)=>a+(+e.v||0),0);
-  const tipos = l => { const o=[...EXP_TYPES]; l.forEach(e=>{ if(!o.includes(e.tipo||"Outros")) o.push(e.tipo||"Outros"); }); return o.map(t=>[t,l.filter(e=>(e.tipo||"Outros")===t)]).filter(([,a])=>a.length); };
-  const conf = list.filter(e=>!e.est), est = list.filter(e=>e.est);
-  const sumRows = (l,pre,conf) => `<div class="card list0 xgrp">${tipos(l).map(([t,a])=>{ const yen=a.reduce((x,e)=>x+(+e.yen||0),0), whos=[...new Set(a.map(e=>e.resp?respOf(e):"").filter(Boolean))].join(", "), key=pre+t, open=!!estOpen[key];
-      const np=conf?a.filter(e=>!isPaid(e)).length:0, info=conf?(np?`${np} a pagar`:"tudo pago"):"";
-      return `<div class="xrow esum" data-estopen="${esc(key)}"><div class="grow"><div class="xn">${esc(t)}</div></div>
-        <div class="xr"><b>${brl(S(a))}</b><span class="xchev ${open?"up":""}" aria-label="${open?"Fechar":"Ver itens"}">${mi("expand_more")}</span></div></div>${open?`<div class="esub">${a.map(expRow).join("")}</div>`:""}`; }).join("")}</div>`;
-  let h = "";
-  if (conf.length) h += `<div class="h2">Despesas atuais por tipo<span class="sp"></span><span class="tag ok">${brl(S(conf))}</span></div>${sumRows(conf,"c:",true)}`;
-  if (est.length) h += `<div class="h2">Estimativas por tipo<span class="sp"></span><span class="tag mute">${brl(S(est))}</span></div>${sumRows(est,"",false)}`;
-  return h;
+  const sorted = list.slice().sort((a,b)=>(a.data||a.vence||"9999").localeCompare(b.data||b.vence||"9999"));
+  const groups = [];
+  for (const e of sorted){ const d = e.data||e.vence||"", k = okDate(d) ? d.slice(0,7) : "sem";
+    let g = groups.find(x=>x.k===k); if(!g){ g={k, items:[]}; groups.push(g); } g.items.push(e); }
+  return groups.map(g=>{ const soma = g.items.reduce((a,e)=>a+(+e.v||0),0);
+    return `<div class="h2">${g.k==="sem"?"Sem data":MESES_FULL[+g.k.slice(5,7)-1]+" "+g.k.slice(0,4)}<span class="sp"></span><span class="tag mute">${brl(soma)}</span></div>
+      <div class="card list0">${g.items.map(expRow).join("")}</div>`; }).join("");
 }
 const RESP = ["Família","Jessé","Cinthia","Pedro","Júnior"];
 const fold = t => String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();
@@ -2877,8 +2879,10 @@ function payAgenda(){
   const due = get("expenses").filter(e=>!isPaid(e) && okDate(e.vence)).sort((a,b)=>a.vence.localeCompare(b.vence));
   if (!due.length) return "";
   const br = x => x.slice(8,10)+"/"+x.slice(5,7)+"/"+x.slice(0,4);
-  return `<div class="h2">Próximos pagamentos<span class="sp"></span><span class="tag bad">${due.length} ${due.length===1?"item":"itens"} · ${brl(due.reduce((a,e)=>a+(+e.v||0),0))}</span></div>
-    <div class="card list0">${due.map(e=>{ const u=daysUntil(e.vence)<=7; return `<div class="xrow" data-exp="${esc(e.id)}"><div class="grow"><div class="xn">${esc(e.d)}</div><div class="xs"><span class="${u?"bad":""}">Pagar até ${br(e.vence)}</span></div></div><div class="xr"><b>${brl(e.v)}</b><button class="tag bad" data-pay="${esc(e.id)}">Pagar</button></div></div>`; }).join("")}</div>`;
+  const soma = due.reduce((a,e)=>a+(+e.v||0),0);
+  const strip = `<button class="card paystrip" data-payopen="1"><span class="grow"><b>A pagar</b> · ${due.length} ${due.length===1?"item":"itens"} · ${brl(soma)}</span><span class="tag bad">até ${br(due[0].vence)}</span>${mi(payOpen?"expand_less":"expand_more")}</button>`;
+  if (!payOpen) return strip;
+  return strip + `<div class="card list0">${due.map(e=>{ const u=daysUntil(e.vence)<=7; return `<div class="xrow" data-exp="${esc(e.id)}"><div class="grow"><div class="xn">${esc(e.d)}</div><div class="xs"><span class="${u?"bad":""}">Pagar até ${br(e.vence)}</span></div></div><div class="xr"><b>${brl(e.v)}</b><button class="tag bad" data-pay="${esc(e.id)}">Pagar</button></div></div>`; }).join("")}</div>`;
 }
 function pendAgenda(groups){
   const items = groups.flatMap(g=>g.items.map(x=>({x, g:g.g})));
@@ -3286,6 +3290,8 @@ document.addEventListener("click", ev=>{
   if (ds.buy && !ev.target.closest(".box")) return buyForm(ds.buy);
   if (ds.buy){ mutate("compras", arr=>{ const y=arr.find(z=>z.id===ds.buy); if(y) y.ok=!y.ok; }); render(); return; }
   if (ds.filter){ expFilter=ds.filter; return renderGastos(); }
+  if (ds.expmode){ expMode=ds.expmode; return renderGastos(); }
+  if (ds.payopen){ payOpen=!payOpen; return renderGastos(); }
   if (ds.edittask){ taskForm(ds.edittask, !!ds.focusdue); return; }
   if (ds.editpack) return packForm(ds.editpack);
   if (ds.additem) return ds.additem==="pend" ? taskForm(null) : packForm(null);
