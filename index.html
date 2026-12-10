@@ -1158,6 +1158,8 @@ body.noscroll{overflow:hidden}
 .cph .sp{flex:1}
 .cpe{font-size:13px;color:var(--on-surface-v);padding:10px 14px;border:1px dashed var(--outline-v);border-radius:12px}
 .guiac{width:100%;margin:0 0 12px}
+.guiac .sc-ic{background:var(--accent)}
+.guiac .sc-ic .mi{fill:#fff}
 .xchev{display:inline-grid;place-items:center;color:var(--on-surface-v);transition:transform .2s}.xchev .mi{width:22px;height:22px}.xchev.up{transform:rotate(180deg)}
 .esum{align-items:center}.esum .xr{flex-direction:row!important;align-items:center;gap:6px}
 .clanc{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--outline-v);background:var(--s-lowest);color:var(--primary);border-radius:9999px;padding:6px 10px;font:600 12px var(--font);cursor:pointer}
@@ -1286,7 +1288,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796913209";
+const APP_VER="1796918610";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
