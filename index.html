@@ -1347,7 +1347,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796926938";
+const APP_VER="1796927094";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -2583,7 +2583,7 @@ function renderInicio(){
   const lastDay = days.map(d=>d.d).filter(okDate).sort().slice(-1)[0] || TRIP_END;
   const viajantes = RESP.filter(r=>r!=="Família").length;
   const pctPaid = total ? Math.round(100*paidV/total) : 0;
-  const openT = allTasks.filter(x=>!isDone(x)), impN = openT.filter(x=>x.imp).length;
+  const openT = allTasks.filter(x=>!isDone(x));
   const urg = openT.slice().sort((a,b)=>(!!b.imp)-(!!a.imp) || (a.due||"9999").localeCompare(b.due||"9999")).slice(0,4);
   const dueLbl = x => { if(!okDate(x.due)) return ""; const n=daysUntil(x.due); return `<span class="duep ${n<=7?"u":""}">${n===0?"Hoje":n<0?"Atrasada":dm(x.due)}</span>`; };
   $("#v-inicio").innerHTML = `
@@ -2594,17 +2594,13 @@ function renderInicio(){
         <span class="fstrip"><span class="fill" style="width:calc(${(frac*100).toFixed(1)}% - ${(frac*36).toFixed(1)}px)"></span>${FE.map((f,i)=>`<span class="fc ${i<now?"done":i===now?"now":""}">${f}</span>`).join("")}</span>
         <span class="fl">${LB.map(l=>`<span>${l}</span>`).join("")}</span></button>`; })()}
     ${hero}
-    <div class="kcards">
-      ${walCard()}
-      <button class="kcard" data-tab="pendencias" data-lm="pend"><span class="kl">Pendências <i class="ki acc">${mi("priority_high")}</i></span><b>${openT.length} abertas</b><small>${impN} prioritárias</small></button>
-    </div>
     <div class="h2">Resumo da rota <span class="chipn">${Math.round(nights)} noites</span><span class="sp"></span><button class="linkbtn seeall rnd" data-tab="roteiro" aria-label="Ver roteiro" title="Ver roteiro">${mi("arrow_forward")}</button></div>
     <div class="card routewrap"><div class="route" id="routeStrip">
       ${stops.map(([c,dd,ic,a,b],k)=>`<div class="stop ${t>=a&&t<=b?"now":""}" data-gocity="${a}"><div class="dot">${mi(c==="Tóquio"&&k===stops.length-1&&k>0?"shopping_bag":(CITY_MI[c]||"place"))}</div><b>${esc(c)}</b><span>${dd}</span></div>`).join("")}
     </div></div>
     <div class="h2">Pendências urgentes <span class="chipn acc">${urg.length}</span><span class="sp"></span><button class="linkbtn seeall rnd" data-tab="pendencias" data-lm="pend" aria-label="Ver todas" title="Ver todas">${mi("arrow_forward")}</button></div>
-    <div class="hsub">Importantes (★) primeiro, depois por prazo mais próximo.</div>
     <div class="card list0">${urg.length ? urg.map(x=>`<div class="urow" data-task="${esc(x.id)}"><button class="cbox" data-taskchk="${esc(x.id)}" aria-label="Concluir"></button><div class="grow"><div class="ut">${x.imp?`<span class="stari">${mi("star")}</span> `:""}${esc(x.t)}</div>${x.note?`<div class="un">${esc(x.note.split("\n")[0]).slice(0,110)}</div>`:""}</div>${dueLbl(x)}</div>`).join("") : `<div class="muted" style="padding:12px">Nada pendente. 🎉</div>`}</div>
+    ${walCard()}
     <button class="card shortcut" data-offline="1"><span class="sc-ic">${mi("download")}</span><span class="grow"><b>Baixar cópia offline</b><small>PDF com roteiro, reservas e pendências</small></span><span class="muted">${mi("chevron_right")}</span></button>
 `;
   const now = document.querySelector("#routeStrip .stop.now"); if (now) now.scrollIntoView({inline:"center",block:"nearest"});
