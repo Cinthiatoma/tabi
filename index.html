@@ -1293,7 +1293,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796923062";
+const APP_VER="1796923291";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -1923,19 +1923,15 @@ function flightSt(f){ if (RST.some(r=>r[0]===f.st)) return f.st; return flightOk
 const stPill = (st, attr, lbl) => `<button class="pill rst ${st}" ${attr} title="Toque para mudar o status">${lbl||RST.find(r=>r[0]===st)[2]}</button>`;
 /* linha de pagamento da hospedagem em Reservas: só leitura; alterações acontecem na despesa */
 function hotelMoney(h){
-  const e=hotelExp(h); if (!e) return `<p class="rmoney"><span class="muted">Sem gasto lançado</span><button class="linkbtn" data-exph="${esc(h.id)}">+ Lançar gasto</button></p>`;
-  const d=payDue(h), n=d?daysUntil(d):999, aberto=!isPaid(e);
-  const txt = !aberto ? "pago" : d ? "pagar até "+ddmm(d)+"/"+d.slice(0,4) : "a pagar";
-  return `<button class="rmoney ${aberto&&n<=7?"urg":""}" data-exp="${esc(e.id)}" title="Abrir a despesa">${brl(e.v)} · ${txt}</button>`;
+  if (hotelExp(h)) return "";
+  return `<p class="rmoney"><button class="linkbtn" data-exph="${esc(h.id)}">+ Lançar gasto</button></p>`;
 }
 /* linha de pagamento de voos e outros transportes: mesmo padrão das hospedagens */
 const flightExp = f => (f && f.exp) ? get("expenses").find(y=>y.id===f.exp) : null;
 function flightMoney(L){
-  const legs = Array.isArray(L) ? L : [L], f0 = legs[0], e = legs.map(flightExp).find(Boolean);
-  if (!e) return `<p class="rmoney"><span class="muted">Sem gasto lançado</span><button class="linkbtn" data-fexp="${esc(f0.id)}">+ Lançar gasto</button></p>`;
-  const d = okDate(e.vence) ? e.vence : "", n = d ? daysUntil(d) : 999, aberto = !isPaid(e);
-  const txt = !aberto ? "pago" : d ? "pagar até "+ddmm(d)+"/"+d.slice(0,4) : "a pagar";
-  return `<button class="rmoney ${aberto&&n<=7?"urg":""}" data-exp="${esc(e.id)}" title="Abrir a despesa">${brl(e.v)} · ${txt}</button>`;
+  const legs = Array.isArray(L) ? L : [L], f0 = legs[0];
+  if (legs.some(flightExp)) return "";
+  return `<p class="rmoney"><button class="linkbtn" data-fexp="${esc(f0.id)}">+ Lançar gasto</button></p>`;
 }
 function lancarGastoVoo(fid){ const f=get("flights").find(x=>x.id===fid); if(!f) return;
   expenseForm(null, {d:f.rota, tipo:"Transportes", onSaved:nid=>mutate("flights", arr=>{ const x=arr.find(y=>y.id===fid); if(x) x.exp=nid; })}); }
@@ -2677,27 +2673,24 @@ function renderHoteis(){
       <div class="legs">${legRow(f)}</div>${f.loc?`<div class="hact"><button class="mini" data-copy="${esc(f.loc)}">${mi("content_copy")}<span class="code">${esc(f.loc)}</span></button></div>`:""}${attChips(f.anexos)}</div>`;
   const IATA = {"são paulo":"GRU","guarulhos":"GRU","amsterdã":"AMS","amsterdam":"AMS","tóquio (narita)":"NRT","narita":"NRT","haneda":"HND","osaka":"KIX","hokkaido":"CTS","new chitose":"CTS","sapporo":"CTS"};
   const code3 = n => IATA[nrm(n).trim()] || IATA[Object.keys(IATA).find(k=>nrm(n).includes(k))] || n.trim();
-  const hotelCard = h => { const n=nights(h), su=siteUrl(h), rl=safeUrl(h.link), code=resCode(h), tel=telHref(h.tel), anx=(h.anexos||[]).length;
+  const hotelCard = h => { const n=nights(h), rl=safeUrl(h.link), code=resCode(h), tel=telHref(h.tel);
     const links=[rl?`<a href="${rl}" target="_blank" rel="noopener" data-stop="1">Minha reserva ↗</a>`:"", code?`<button class="lnk" data-copy="${esc(code)}">nº ${esc(code)}</button>`:""].filter(Boolean).join(" · ");
     return `<article class="card rh" data-hotel="${esc(h.id)}" title="Toque para editar">
       <div class="rhh"><div class="grow"><h3>${esc(h.nome)}</h3><p>${ddmm(h.ini)} → ${ddmm(h.fim)} · ${esc(h.cidade)} (${n} diária${n!==1?"s":""})${(+h.quartos||1)>1?` · ${h.quartos} quartos`:""}</p></div>${stPill(hotelSt(h), `data-rst="h:${esc(h.id)}"`, hotelSt(h)==="reservado"&&!hotelExp(h)?"Reservado":null)}</div>
-      ${hotelMoney(h)}
       ${h.cin||h.cout?`<p class="rhs">Check-in ${esc(h.cin||"—")} · Check-out ${esc(h.cout||"—")}</p>`:""}
       ${h.obs?`<p class="rho">Obs.: ${linkText(h.obs)}</p>`:""}
       ${links?`<p class="rhl">${links}</p>`:""}
-      ${attChips(h.anexos)}
-      <div class="rhf"><div class="btns">${h.enderecoJP||h.endereco?`<button class="ob" data-taxi="${esc(h.id)}">${mi("content_copy")}Taxista</button>`:""}<a class="ob" href="${mapUrl(h.endereco||h.nome, h.cidade)}" target="_blank" rel="noopener" data-stop="1">${mi("map")}Mapa</a><a class="ob" href="${dirUrl(h.endereco||h.nome, h.cidade)}" target="_blank" rel="noopener" data-stop="1">${mi("directions")}Rota</a></div>${anx?`<span class="cok2">${mi("attach_file")}Comprovante OK</span>`:""}</div>
+      <div class="rhf"><div class="btns">${h.enderecoJP||h.endereco?`<button class="ob" data-taxi="${esc(h.id)}">${mi("content_copy")}Taxista</button>`:""}<a class="ob" href="${mapUrl(h.endereco||h.nome, h.cidade)}" target="_blank" rel="noopener" data-stop="1">${mi("map")}Mapa</a><a class="ob" href="${dirUrl(h.endereco||h.nome, h.cidade)}" target="_blank" rel="noopener" data-stop="1">${mi("directions")}Rota</a></div></div>
     </article>`; };
   const ftime = (d,t) => `${ddmm(d)}${t?" · "+esc(t):""}`;
-  const jRow = (J,k) => { const L=J.legs, f0=L[0], fl_=L[L.length-1], anx=anxOf(L), air=/^KL/i.test(f0.num||"")?"KLM":"";
+  const jRow = (J,k) => { const L=J.legs, f0=L[0], fl_=L[L.length-1], air=/^KL/i.test(f0.num||"")?"KLM":"";
     const pts=[code3(f0.rota.split("→")[0]), ...L.map(l=>code3(l.rota.split("→")[1]||""))].join(" → ");
     const id = "j"+f0.id, open=!!jOpen[id];
     const tr=isTrain(f0), tic=tr?"train":air?"flight":"connecting_airports";
     return `<div class="vrow" data-jopen="${esc(id)}"><span class="evic">${mi(tic)}</span><div class="grow"><p class="vt">${air?air+" · ":!tr?"Voo interno · ":""}${esc(L.length>1||air?pts:f0.rota)}</p>
       <p class="vsub">${ftime(f0.d,f0.dep)} → ${ftime(fl_.d===f0.d&&fl_.arr&&f0.dep&&fl_.arr<fl_.dep?iso(new Date(D(fl_.d).getTime()+864e5)):fl_.d, fl_.arr)}${f0.loc?" · "+esc(f0.loc):""}${f0.num&&L.length===1?" · "+esc(f0.num):""}</p>
-      ${flightMoney(L)}
-      ${anx.length?`<span class="cok2">${mi("attach_file")}Comprovante OK</span>`:""}</div>${stCol(stPill(stOfJ(L), L.length>1?`data-rst="j:${L.map(l=>esc(l.id)).join(",")}"`:`data-rst="f:${esc(f0.id)}"`), payTag(L.find(x=>payDue(x))||f0, stOfJ(L)))}</div>
-      ${open?`<div class="vlegs">${L.map(legRow).join("")}${f0.loc?`<div class="hact"><button class="mini" data-copy="${esc(f0.loc)}">${mi("content_copy")}${esc(f0.loc)}</button>${air?`<a class="mini" href="${KLM}" target="_blank" rel="noopener" data-stop="1">KLM ↗</a>`:""}</div>`:""}${attChips(anx)}</div>`:""}`; };
+      ${flightMoney(L)}</div>${stCol(stPill(stOfJ(L), L.length>1?`data-rst="j:${L.map(l=>esc(l.id)).join(",")}"`:`data-rst="f:${esc(f0.id)}"`), payTag(L.find(x=>payDue(x))||f0, stOfJ(L)))}</div>
+      ${open?`<div class="vlegs">${L.map(legRow).join("")}${f0.loc?`<div class="hact"><button class="mini" data-copy="${esc(f0.loc)}">${mi("content_copy")}${esc(f0.loc)}</button>${air?`<a class="mini" href="${KLM}" target="_blank" rel="noopener" data-stop="1">KLM ↗</a>`:""}</div>`:""}</div>`:""}`; };
   $("#v-hoteis").innerHTML = head + `
     <div class="h2">Hospedagens<span class="sp"></span><span class="hint2">Toque no status para alterar</span></div>
     ${hs.slice().sort((a,b)=>(a.ini||"").localeCompare(b.ini||"")).map(hotelCard).join("")}
