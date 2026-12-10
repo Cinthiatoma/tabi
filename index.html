@@ -1347,7 +1347,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796926795";
+const APP_VER="1796926938";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -2833,7 +2833,7 @@ function expCats(){
         <div class="sbar"><i class="pg" style="width:${w(a)}%"></i><i class="cf" style="width:${w(b)}%"></i><i class="es" style="width:${w(c)}%"></i></div>
         ${(b||bp)?`<div class="crs">${[b?"A pagar "+brl(b):"", bp?"orçamento "+brl(bp):""].filter(Boolean).join(" · ")}</div>`:""}
       </summary>
-      <div class="crlist">${l.slice().sort((x,y)=>(+y.v||0)-(+x.v||0)).map(expRow).join("")}</div>
+      <div class="crlist">${l.slice().sort((x,y)=>(+y.v||0)-(+x.v||0)).map(e=>`<div class="rit" data-exp="${esc(e.id)}"><span>${esc(e.d)}</span><span>${brl(e.v)}</span></div>`).join("")}</div>
     </details>`}; }).sort((x,y)=>y.tt-x.tt);
   return `<details class="card rspbox" id="catBox">
       <summary class="h2 rsph">Por categoria<span class="sp"></span><span class="chev">${mi("expand_more")}</span></summary>

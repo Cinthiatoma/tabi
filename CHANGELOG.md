@@ -5,6 +5,7 @@ Entrada nova no topo: `- AAAA-MM-DD · Quem (Claude/OpenCode) · o que mudou`.
 Detalhes completos: `git log`.
 
 ## 2026-12
+- 2026-12-10 · OpenCode · Despesas › Detalhes: categoria expandida usa o mesmo formato simples de lista das pessoas (nome + valor).
 - 2026-12-10 · OpenCode · Despesas: nome da despesa limitado a 2 linhas com reticências, descrição em 1 linha e sem o nome da pessoa.
 - 2026-12-10 · OpenCode · Despesas › Detalhes: "Por pessoa" e "Por categoria" começam fechados e cada categoria abre mostrando as despesas dela.
 - 2026-12-10 · OpenCode · Despesas: cores da barra (pago verde mais claro, a pagar amarelo, estimado cinza) e "A pagar" vira um cartão único com a lista dentro.
