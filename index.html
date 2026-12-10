@@ -1256,6 +1256,9 @@ nav.tabs button .tl{line-height:1.15}
 /* 2026-12-10: total previsto das compras no cabeçalho da lista */
 .ctot{grid-template-columns:1.5fr 1fr 1fr;padding:12px 4px;margin:0 0 6px}
 .ctot b{font-size:var(--t-lg)}
+/* 2026-12-10: valor das compras como coluna à direita e total por pessoa */
+.cval{margin-left:auto;font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--on-surface)}
+.cpv{font-size:12px;font-weight:600;color:var(--on-surface-v);font-variant-numeric:tabular-nums}
 /* 2026-12-10: linha de pagamento das hospedagens em Reservas */
 .rmoney{display:flex;align-items:center;gap:8px;margin:0;padding:0;font:500 12px var(--font);color:var(--on-surface-v);background:none;border:0;cursor:pointer;text-align:left}
 .rmoney.urg{color:var(--tertiary);font-weight:700}
@@ -1293,7 +1296,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796923291";
+const APP_VER="1796923579";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -2707,18 +2710,20 @@ const gSeg = () => `<div class="seg"><button data-gmode="gastos" class="${gastos
 function renderCompras(){
   const it = get("compras"), done = it.filter(x=>x.ok).length;
   const EX=get("expenses");
-  const row = x=>{ const ex=x.exp&&EX.find(e=>e.id===x.exp);
-    return `<div class="crow ${x.ok?"done":""}" data-buy="${esc(x.id)}"><div class="box">${x.ok?"✓":""}</div><div class="grow ct">${esc(x.t)}${ex?`<small class="cexp">${mi("payments")} Despesa lançada · ${brl(ex.v)}</small>`:+x.pv>0?`<small>média ${x.pm==="JPY"?jpy(x.pv):brl(+x.pv)}</small>`:""}</div>${ex?"":`<button class="clanc" data-buyexp="${esc(x.id)}" title="Lançar como despesa">${mi("payments")}<span>Lançar</span></button>`}</div>`; };
+  const exOf = x => x.exp && EX.find(e=>e.id===x.exp);
+  const valOf = x => { const ex=exOf(x); if (ex) return +ex.v||0; if (+x.pv>0) return x.pm==="JPY" ? (+x.pv)*rate() : +x.pv; return 0; };
+  const valTxt = x => { const ex=exOf(x); if (ex) return brl(ex.v); if (+x.pv>0) return x.pm==="JPY"?jpy(x.pv):brl(+x.pv); return ""; };
+  const row = x=>{ const ex=exOf(x);
+    return `<div class="crow ${x.ok?"done":""}" data-buy="${esc(x.id)}"><div class="box">${x.ok?"✓":""}</div><div class="grow ct">${esc(x.t)}${ex?`<small class="cexp">${mi("payments")} Lançada</small>`:""}</div><span class="cval">${valTxt(x)}</span>${ex?"":`<button class="clanc" data-buyexp="${esc(x.id)}" title="Lançar como despesa">${mi("payments")}<span>Lançar</span></button>`}</div>`; };
   const people = RESP.filter(r=>r!=="Família").concat(["Família"]), extra=[...new Set(it.map(respOf))].filter(r=>!people.includes(r));
-  const rows = people.concat(extra).map(r=>{ const L=it.filter(x=>respOf(x)===r).sort((a,b)=>(!!a.ok)-(!!b.ok)), dn=L.filter(x=>x.ok).length;
-    return `<div class="cpers"><div class="cph"><b>${esc(r)}</b>${L.length?`<span class="cpn">${dn}/${L.length}</span>`:""}<span class="sp"></span><button class="addsm" data-buyadd="${r==="Sem definir"?"1":esc(r)}">+ Item</button></div>
+  const rows = people.concat(extra).map(r=>{ const L=it.filter(x=>respOf(x)===r).sort((a,b)=>(!!a.ok)-(!!b.ok)), dn=L.filter(x=>x.ok).length, pv=L.reduce((a,x)=>a+valOf(x),0);
+    return `<div class="cpers"><div class="cph"><b>${esc(r)}</b>${L.length?`<span class="cpn">${dn}/${L.length}</span>`:""}<span class="sp"></span>${pv>0?`<span class="cpv">${brl(pv)}</span>`:""}<button class="addsm" data-buyadd="${r==="Sem definir"?"1":esc(r)}">+ Item</button></div>
       ${L.length?`<div class="card list0">${L.map(row).join("")}</div>`:`<div class="cpe">Nenhum item.</div>`}</div>`; }).join("");
-  const prev = it.filter(x=>+x.pv>0), prevBRL = prev.reduce((a,x)=>a+(x.pm==="JPY"?(+x.pv)*rate():(+x.pv)),0), prevJPY = prev.filter(x=>x.pm==="JPY").reduce((a,x)=>a+(+x.pv),0);
+  const prevBRL = it.reduce((a,x)=>a+valOf(x),0);
   const lojas = get("days").filter(d=>(d.lista&&d.lista.length)||(d.enderecos&&d.enderecos.length));
   $("#v-pendencias").innerHTML = lSeg() + `
     <div class="h2">Lista de compras <small>(${it.length})</small></div>
-    <div class="card sumrow ctot"><div><b>${brl(prevBRL)}</b><span>total previsto</span></div><div><b>${it.length-done}</b><span>a comprar</span></div><div><b>${done}</b><span>comprados</span></div></div>
-    <div class="hsub">${prev.length ? `${prevJPY>0?`Inclui ${jpy(prevJPY)} convertidos pela cotação de hoje. `:""}Os valores médios são uma referência e não entram em Despesas.` : "Toque em um item para informar o valor médio dele."}</div>
+    <div class="card sumrow ctot"><div><b>${brl(prevBRL)}</b><span>total</span></div><div><b>${it.length-done}</b><span>a comprar</span></div><div><b>${done}</b><span>comprados</span></div></div>
     ${rows}
     <div class="hsub">Toque no quadrado para marcar como comprado ou no item para editar.</div>
     ${lojas.length?`<div class="h2">Lojas no roteiro</div>${lojas.map(d=>`<div class="card shop" data-goday="${get("days").indexOf(d)}"><div class="shh">${ddmm(d.d)} · ${esc(d.titulo)}</div>
