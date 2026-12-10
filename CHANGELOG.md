@@ -5,6 +5,9 @@ Entrada nova no topo: `- AAAA-MM-DD · Quem (Claude/OpenCode) · o que mudou`.
 Detalhes completos: `git log`.
 
 ## 2026-12
+- 2026-12-10 · OpenCode · Despesas: nome da despesa limitado a 2 linhas com reticências, descrição em 1 linha e sem o nome da pessoa.
+- 2026-12-10 · OpenCode · Despesas › Detalhes: "Por pessoa" e "Por categoria" começam fechados e cada categoria abre mostrando as despesas dela.
+- 2026-12-10 · OpenCode · Despesas: cores da barra (pago verde mais claro, a pagar amarelo, estimado cinza) e "A pagar" vira um cartão único com a lista dentro.
 - 2026-12-10 · OpenCode · Despesas: faixa "A pagar" um pouco maior e com mais espaço antes dos filtros.
 - 2026-12-10 · OpenCode · Despesas: os detalhes (gráfico, por pessoa, por categoria) agora abrem como tela própria ao tocar em "Gastos da viagem", em vez de aba.
 - 2026-12-10 · OpenCode · Despesas › Detalhes: "De quem são as despesas" vira "Por pessoa" (só quem tem gasto) e o quadro por categoria usa uma escala comum entre categorias, mostra só o que importa (a pagar/orçamento) e estimativas em dourado. Dados: datas de compra das despesas estimadas limpas.

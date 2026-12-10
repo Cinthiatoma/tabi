@@ -1264,7 +1264,20 @@ nav.tabs button .tl{line-height:1.15}
 .crt{background:none;border:0;border-bottom:1px solid var(--outline-v);border-radius:0;padding:10px 0 8px;gap:6px}
 .crt:last-child{border-bottom:0;padding-bottom:2px}
 .crt .sbar{height:8px}
-.sbar .es,.lg3 .es{background:#E3B04B}
+.sbar .es,.lg3 .es{background:var(--outline-v)}
+.sbar .pg,.lg3 .pg{background:#4E8A6E}
+.sbar .cf,.lg3 .cf{background:#E3B04B}
+/* 2026-12-10: categorias expansíveis (como as pessoas) */
+.crt summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.crt summary::-webkit-details-marker{display:none}
+.crh-r{display:inline-flex;align-items:center;gap:6px}
+.crt .xchev{display:inline-flex;color:var(--muted);transition:transform .2s}
+.crt .xchev .mi{width:16px;height:16px}
+.crt[open] .xchev{transform:rotate(180deg)}
+.crlist{border-top:1px dashed var(--outline-v);margin-top:8px;padding-top:2px}
+/* 2026-12-10: linha de despesa com no máximo 2 linhas no nome e 1 na descrição */
+.xrow .xn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.xrow .xs{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 2026-12-10: valor das compras como coluna à direita e total por pessoa */
 .cval{margin-left:auto;font-size:13px;font-weight:400;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--on-surface)}
 .cpv{font-size:13px;font-weight:700;color:var(--on-surface);font-variant-numeric:tabular-nums}
@@ -1272,9 +1285,10 @@ nav.tabs button .tl{line-height:1.15}
 .hero{display:flex;align-items:baseline;gap:8px;margin:2px 0 8px}
 .hero b{font-size:clamp(24px,7vw,30px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .hero span{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.paystrip{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;color:inherit;padding:15px 16px;margin:0 0 18px;cursor:pointer}
-.paystrip .grow{font-size:var(--t-md)}
-.paystrip svg{width:18px;height:18px;flex:0 0 18px;color:var(--muted)}
+.paycard{padding:0;overflow:hidden}
+.paystrip-in{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;color:inherit;padding:15px 16px;background:none;border:0;cursor:pointer}
+.paystrip-in .grow{font-size:var(--t-md)}
+.paystrip-in svg{width:18px;height:18px;flex:0 0 18px;color:var(--muted)}
 /* 2026-12-10: Validar viagem como botão de verdade */
 .vin{background:var(--primary);color:#fff;border:0;border-radius:12px;padding:12px 14px;margin-top:12px}
 .vin b{color:#fff}
@@ -1333,7 +1347,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796926492";
+const APP_VER="1796926795";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -2814,11 +2828,18 @@ function expCats(){
   const catMax = Math.max(1, ...tipos.map(t=>S(exps.filter(e=>(e.tipo||"Outros")===t))), ...bud.map(x=>+x.v||0));
   const rows = tipos.map(t=>{ const l=exps.filter(e=>(e.tipo||"Outros")===t), a=S(l.filter(isPaid)), b=S(l.filter(e=>!isPaid(e)&&!e.est)), c=S(l.filter(e=>!isPaid(e)&&e.est)), tt=a+b+c;
     const bp=(bud.find(x=>x.tipo===t)||{}).v||0, w=v=>(100*v/catMax).toFixed(1);
-    return {t,tt,h:`<div class="crt"><div class="crh"><span>${esc(t)}</span><b>${brl(tt)}</b></div><div class="sbar"><i class="pg" style="width:${w(a)}%"></i><i class="cf" style="width:${w(b)}%"></i><i class="es" style="width:${w(c)}%"></i></div>
-      ${(b||bp)?`<div class="crs">${[b?"A pagar "+brl(b):"", bp?"orçamento "+brl(bp):""].filter(Boolean).join(" · ")}</div>`:""}</div>`}; }).sort((x,y)=>y.tt-x.tt);
-  return `<div class="card">
-      <div class="evh"><h4>Por categoria</h4><button class="linkbtn" data-budget="1">${bud.length?"Orçamento":"+ Orçamento"}</button></div>
-      ${rows.length?rows.map(r=>r.h).join(""):`<div class="muted">Nenhuma despesa ainda.</div>`}</div>`;
+    return {t,tt,h:`<details class="crt"><summary>
+        <div class="crh"><span>${esc(t)}</span><span class="crh-r"><b>${brl(tt)}</b><span class="xchev">${mi("expand_more")}</span></span></div>
+        <div class="sbar"><i class="pg" style="width:${w(a)}%"></i><i class="cf" style="width:${w(b)}%"></i><i class="es" style="width:${w(c)}%"></i></div>
+        ${(b||bp)?`<div class="crs">${[b?"A pagar "+brl(b):"", bp?"orçamento "+brl(bp):""].filter(Boolean).join(" · ")}</div>`:""}
+      </summary>
+      <div class="crlist">${l.slice().sort((x,y)=>(+y.v||0)-(+x.v||0)).map(expRow).join("")}</div>
+    </details>`}; }).sort((x,y)=>y.tt-x.tt);
+  return `<details class="card rspbox" id="catBox">
+      <summary class="h2 rsph">Por categoria<span class="sp"></span><span class="chev">${mi("expand_more")}</span></summary>
+      ${rows.length?rows.map(r=>r.h).join(""):`<div class="muted">Nenhuma despesa ainda.</div>`}
+      <div style="margin-top:10px"><button class="linkbtn" data-budget="1">${bud.length?"Orçamento":"+ Orçamento"}</button></div>
+    </details>`;
 }
 let expDetailOpen=false;
 function openExpDetail(){ expDetailOpen=true; document.body.classList.add("noscroll"); $("#expPage").classList.add("open"); renderExpDetail(); $("#expPage").scrollTop=0; }
@@ -2842,9 +2863,8 @@ function expRow(e){ const p=isPaid(e);
   const br = x => x.slice(8,10)+"/"+x.slice(5,7)+"/"+x.slice(0,4);
   const late = !p && okDate(e.vence) && daysUntil(e.vence)<=7;
   const sub = !p && okDate(e.vence) ? `<span class="${late?"bad":""}">Vence ${br(e.vence)}</span>` : (okDate(e.data)?br(e.data):"");
-  const who = e.resp ? respOf(e) : "";
   return `<div class="xrow" data-exp="${esc(e.id)}" title="Toque para editar">
-      <div class="grow"><div class="xn">${esc(e.d)}</div><div class="xs">${[sub, e.yen?esc(jpy(e.yen))+(e.rate?` (1¥ = R$${String(e.rate).replace(".",",")}${e.rateDate?" de "+ddmm(e.rateDate):""})`:""):"", who?esc(who):""].filter(Boolean).join(" · ")}</div></div>
+      <div class="grow"><div class="xn">${esc(e.d)}</div><div class="xs">${[sub, e.yen?esc(jpy(e.yen))+(e.rate?` (1¥ = R$${String(e.rate).replace(".",",")}${e.rateDate?" de "+ddmm(e.rateDate):""})`:""):""].filter(Boolean).join(" · ")}</div></div>
       <div class="xr"><b>${brl(e.v)}</b>${e.est?`<span class="tag mute">estimativa</span>`:`<button class="tag ${p?"ok":"bad"}" data-pay="${esc(e.id)}">${p?"Pago":"A pagar"}</button>`}</div></div>`; }
 function expList(list){
   if (!list.length) return `<div class="card"><div class="muted">Nenhuma despesa aqui.</div></div>`;
@@ -2924,9 +2944,8 @@ function payAgenda(){
   if (!due.length) return "";
   const br = x => x.slice(8,10)+"/"+x.slice(5,7)+"/"+x.slice(0,4);
   const soma = due.reduce((a,e)=>a+(+e.v||0),0);
-  const strip = `<button class="card paystrip" data-payopen="1"><span class="grow"><b>A pagar</b> · ${due.length} ${due.length===1?"item":"itens"} · ${brl(soma)}</span><span class="tag bad">até ${br(due[0].vence)}</span>${mi(payOpen?"expand_less":"expand_more")}</button>`;
-  if (!payOpen) return strip;
-  return strip + `<div class="card list0">${due.map(e=>{ const u=daysUntil(e.vence)<=7; return `<div class="xrow" data-exp="${esc(e.id)}"><div class="grow"><div class="xn">${esc(e.d)}</div><div class="xs"><span class="${u?"bad":""}">Pagar até ${br(e.vence)}</span></div></div><div class="xr"><b>${brl(e.v)}</b><button class="tag bad" data-pay="${esc(e.id)}">Pagar</button></div></div>`; }).join("")}</div>`;
+  const strip = `<button class="paystrip-in" data-payopen="1"><span class="grow"><b>A pagar</b> · ${due.length} ${due.length===1?"item":"itens"} · ${brl(soma)}</span><span class="tag bad">até ${br(due[0].vence)}</span>${mi(payOpen?"expand_less":"expand_more")}</button>`;
+  return `<div class="card paycard">${strip}${payOpen ? due.map(e=>{ const u=daysUntil(e.vence)<=7; return `<div class="xrow" data-exp="${esc(e.id)}"><div class="grow"><div class="xn">${esc(e.d)}</div><div class="xs"><span class="${u?"bad":""}">Pagar até ${br(e.vence)}</span></div></div><div class="xr"><b>${brl(e.v)}</b><button class="tag bad" data-pay="${esc(e.id)}">Pagar</button></div></div>`; }).join("") : ""}</div>`;
 }
 function pendAgenda(groups){
   const items = groups.flatMap(g=>g.items.map(x=>({x, g:g.g})));
