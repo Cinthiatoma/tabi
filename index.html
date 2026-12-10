@@ -1286,7 +1286,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796913090";
+const APP_VER="1796913209";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -2043,6 +2043,33 @@ function defaultDayIdx(){ const i = get("days").findIndex(d=>d.d===iso(today()))
 const brlS = v => { v=+v||0; return v>=1000 ? "R$ "+(v/1000).toLocaleString("pt-BR",{maximumFractionDigits:1})+" mil" : brl(v).replace(",00",""); };
 const nrm = s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 function addDays(s,n){ const d=D(s); d.setDate(d.getDate()+n); return iso(d); }
+/* horários de funcionamento de lojas e atrações (conferidos em 2026-12-10; confirmar antes da viagem) */
+const HORAS_LUGARES = [
+  {re:/mandarake/i, nome:"Mandarake Complex", abre:"12:00", fecha:"20:00"},
+  {re:/kotobukiya/i, nome:"Kotobukiya", abre:"11:00", fecha:"20:00"},
+  {re:/tamashii/i, nome:"Tamashii Nations Store", abre:"10:00", fecha:"20:00"},
+  {re:/radio kaikan|ami ?ami|lashinbang/i, nome:"Radio Kaikan", abre:"10:00", fecha:"20:00"},
+  {re:/kiddy land/i, nome:"Kiddy Land", abre:"11:00", fecha:"20:00"},
+  {re:/\bparco\b/i, nome:"Shibuya PARCO", abre:"11:00", fecha:"21:00"},
+  {re:/pok[eé]mon center/i, nome:"Pokémon Center", abre:"10:00", fecha:"21:00"},
+  {re:/nintendo tokyo/i, nome:"Nintendo TOKYO", abre:"10:00", fecha:"21:00"},
+  {re:/\bloft\b/i, nome:"Loft", abre:"11:00", fecha:"21:00"},
+  {re:/@?cosme/i, nome:"@cosme TOKYO", abre:"11:00", fecha:"21:00"},
+  {re:/uniqlo/i, nome:"Uniqlo", abre:"11:00", fecha:"21:00"},
+  {re:/ginza six/i, nome:"Ginza Six", abre:"10:30", fecha:"20:30"},
+  {re:/mitsukoshi/i, nome:"Mitsukoshi", abre:"10:00", fecha:"20:00"},
+  {re:/itoya/i, nome:"Itoya", abre:"10:00", fecha:"20:00"},
+  {re:/yonex/i, nome:"Yonex Showroom", abre:"11:00", fecha:"20:00"},
+  {re:/wilson/i, nome:"Wilson Tokyo", abre:"11:00", fecha:"20:00"},
+  {re:/windsor/i, nome:"Windsor Racket", abre:"10:30", fecha:"19:30"},
+  {re:/isetan/i, nome:"Isetan", abre:"10:00", fecha:"20:00"},
+  {re:/takashimaya/i, nome:"Takashimaya", abre:"10:30", fecha:"19:30"},
+  {re:/bic camera/i, nome:"Bic Camera", abre:"10:00", fecha:"22:00"},
+  {re:/observat[óo]rio/i, nome:"Observatório Metropolitano", abre:"09:30", fecha:"17:30", fechado:[{dia:2, semanas:[1,3]}], nota:"fecha na 1ª e 3ª terça"}
+];
+const HORA_MIN = s => { const [h,m]=String(s).split(":").map(Number); return h*60+(m||0); };
+function parseFaixaHoras(s){ const ps=[...String(s||"").matchAll(/(\d{1,2})h(\d{2})?/g)].map(m=>({h:+m[1],m:+(m[2]||0)})); if(!ps.length) return null;
+  const toMin=p=>p.h*60+p.m; return { ini:toMin(ps[0]), fim:ps.length>1?toMin(ps[1]):null }; }
 function runChecks(){
   const out=[]; const add=(lvl,area,title,detail,go)=>out.push({lvl,area,title,detail:detail||"",go:go||""});
   const days=get("days").filter(x=>okDate(x.d)).slice().sort((a,b)=>a.d.localeCompare(b.d));
@@ -2106,6 +2133,19 @@ function runChecks(){
    [/takkyubin|entrega de malas|envio de malas|yamato/,"Envio de malas (takkyubin)","Para não carregar malas grandes entre cidades e até o aeroporto."]
   ].forEach(([re,t,d])=>{ if(!re.test(all)) add("tip","Faltando",t,d,"pendencias"); });
   days.forEach((x,i)=>{ if(!x.tl||!x.tl.length) add("warn","Roteiro","Dia "+ddmm(x.d)+" sem programação","","day:"+i); });
+  // Lojas e atrações: visita dentro do horário de funcionamento
+  days.forEach((x,i)=>{ const dow=D(x.d).getDay(), semana=Math.ceil(+x.d.slice(8,10)/7);
+    (x.tl||[]).forEach(r=>{ const faixa=parseFaixaHoras(r[0]); if(!faixa) return;
+      const txt=String(r[1]||"")+" "+String(r[2]||"");
+      HORAS_LUGARES.forEach(L=>{ if(!L.re.test(txt)) return;
+        const abre=HORA_MIN(L.abre), fecha=HORA_MIN(L.fecha);
+        if(faixa.ini<abre) add("warn","Roteiro",L.nome+": chega antes de abrir ("+ddmm(x.d)+")","Visita "+r[0]+" · abre "+L.abre+".","day:"+i);
+        if(faixa.fim!=null && faixa.fim>fecha) add("warn","Roteiro",L.nome+": visita passa do fechamento ("+ddmm(x.d)+")","Visita "+r[0]+" · fecha "+L.fecha+".","day:"+i);
+        else if(faixa.fim==null && faixa.ini>=fecha) add("warn","Roteiro",L.nome+": visita fora do horário ("+ddmm(x.d)+")","Visita "+r[0]+" · fecha "+L.fecha+".","day:"+i);
+        (L.fechado||[]).forEach(fd=>{ if(fd.dia===dow && (!fd.semanas || fd.semanas.includes(semana))) add("crit","Roteiro",L.nome+": fechado em "+ddmm(x.d),(L.nota||"Fechado nesse dia")+" · visita "+r[0]+".","day:"+i); });
+      });
+    });
+  });
   const ord={crit:0,warn:1,tip:2}; return out.sort((a,b)=>ord[a.lvl]-ord[b.lvl]);
 }
 function tripSnapshot(){

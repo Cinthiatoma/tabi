@@ -5,6 +5,7 @@ Entrada nova no topo: `- AAAA-MM-DD · Quem (Claude/OpenCode) · o que mudou`.
 Detalhes completos: `git log`.
 
 ## 2026-12
+- 2026-12-10 · OpenCode · Validação automática de horários: confere visitas do roteiro contra abertura/fechamento das lojas e atrações cadastradas (ex.: observatório fecha 17h30 e na 1ª/3ª terça).
 - 2026-12-10 · OpenCode · Reservas: voos e trens ordenados por data e, no mesmo dia, por horário (sem horário por último).
 - 2026-12-06 · OpenCode · Validação: pendência criada a partir do especialista agora tem um único título curto (até 90 caracteres), sem copiar a análise para a observação.
 - 2026-12-05 · OpenCode · Menu inferior um pouco maior (54px para 62px, ícones de 20px).
