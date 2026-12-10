@@ -1256,6 +1256,10 @@ nav.tabs button .tl{line-height:1.15}
 /* 2026-12-10: total previsto das compras no cabeçalho da lista */
 .ctot{grid-template-columns:1.5fr 1fr 1fr;padding:12px 4px;margin:0 0 6px}
 .ctot b{font-size:var(--t-xl)}
+/* 2026-12-10: card Gastos da viagem abre os detalhes */
+.evr[data-expmode]{cursor:pointer}
+.evh-r{display:flex;align-items:center;gap:6px}
+.evr[data-expmode] .chev .mi{width:18px;height:18px;color:var(--muted)}
 /* 2026-12-10: valor das compras como coluna à direita e total por pessoa */
 .cval{margin-left:auto;font-size:13px;font-weight:400;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--on-surface)}
 .cpv{font-size:13px;font-weight:700;color:var(--on-surface);font-variant-numeric:tabular-nums}
@@ -1322,7 +1326,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796925389";
+const APP_VER="1796925605";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -2796,21 +2800,20 @@ function renderGastos(){
   if (expFilter!=="todos") list = list.filter(e=>(e.tipo||"Outros")===expFilter);
   list.sort((a,b)=>(okDate(a.data)?a.data:"9999").localeCompare(okDate(b.data)?b.data:"9999"));
   const fab = `<button class="wfab efab" data-exp="new" aria-label="Nova despesa" title="Nova despesa">${mi("add")}</button>`;
-  const seg = `<div class="seg"><button data-expmode="resumo" class="${expMode==="resumo"?"active":""}">Resumo</button><button data-expmode="categorias" class="${expMode==="categorias"?"active":""}">Categorias</button></div>`;
-  if (expMode==="categorias"){
-    $("#v-gastos").innerHTML = fab + seg + `<div class="card">
+  const seg = `<div class="seg"><button data-expmode="resumo" class="${expMode==="resumo"?"active":""}">Resumo</button><button data-expmode="detalhe" class="${expMode==="detalhe"?"active":""}">Detalhes</button></div>`;
+  const sumCard = click => `<div class="card evr"${click?` data-expmode="detalhe"`:""}>
+      <div class="evh"><h3>Gastos da viagem</h3><span class="evh-r"><span class="tag ok">${Math.round(pc(pg))}% pago</span>${click?`<span class="chev">${mi("chevron_right")}</span>`:""}</span></div>
+      <div class="hero"><b>${brl(total)}</b><span>previsto</span></div>
+      <div class="sbar big"><i class="pg" style="width:${pc(pg).toFixed(1)}%"></i><i class="cf" style="width:${pc(conf).toFixed(1)}%"></i><i class="es" style="width:${pc(est).toFixed(1)}%"></i></div>
+      <div class="lg3"><span><i class="pg"></i>Pago ${brl(pg)}</span><span><i class="cf"></i>A pagar ${brl(conf)}</span><span><i class="es"></i>Estimado ${brl(est)}</span></div>
+    </div>`;
+  if (expMode==="detalhe"){
+    $("#v-gastos").innerHTML = fab + seg + sumCard(false) + respView(exps) + `<div class="card">
       <div class="evh"><h4>Por categoria</h4><button class="linkbtn" data-budget="1">${bud.length?"Orçamento":"+ Orçamento"}</button></div>
       ${catRows.length?catRows.map(r=>r.h).join(""):`<div class="muted">Nenhuma despesa ainda.</div>`}</div>`;
     return;
   }
-  $("#v-gastos").innerHTML = fab + seg + `
-    <div class="card evr">
-      <div class="evh"><h3>Gastos da viagem</h3><span class="tag ok">${Math.round(pc(pg))}% pago</span></div>
-      <div class="hero"><b>${brl(total)}</b><span>previsto</span></div>
-      <div class="sbar big"><i class="pg" style="width:${pc(pg).toFixed(1)}%"></i><i class="cf" style="width:${pc(conf).toFixed(1)}%"></i><i class="es" style="width:${pc(est).toFixed(1)}%"></i></div>
-      <div class="lg3"><span><i class="pg"></i>Pago ${brl(pg)}</span><span><i class="cf"></i>A pagar ${brl(conf)}</span><span><i class="es"></i>Estimado ${brl(est)}</span></div>
-    </div>
-    ${respView(exps)}
+  $("#v-gastos").innerHTML = fab + seg + sumCard(true) + `
     ${payAgenda()}
     <div class="filter chipsx">${[["todos","Todos"],...["Passagens","Hotéis","Ski","Passeios","Refeições","Transportes","Outros"].concat(["Compras","Roupas","Presentes","Eletrônicos"].filter(t=>exps.some(e=>e.tipo===t))).map(t=>[t,t])].map(([k,l])=>`<button data-filter="${esc(k)}" class="${expFilter===k?"active":""}">${esc(l)}</button>`).join("")}</div>
     ${expList(list)}`;
@@ -3250,7 +3253,7 @@ document.addEventListener("click", ev=>{
   if (ev.target.id==="ov-val") return closeValidation();
   if (ev.target.id==="ov-big") return closeBig();
   if (ev.target.id==="ov-conv") return closeConv();
-  const el = ev.target.closest("button,[data-jopen],[data-estopen],[data-goday],[data-buy],[data-validate],[data-exp],[data-fcity],[data-sgo],[data-place],[data-dish],[data-act],[data-flight],[data-vgo],[data-up],[data-exp],[data-hotel],[data-dica],[data-tab],[data-day],[data-task],[data-pack],[data-gocity]");
+  const el = ev.target.closest("button,[data-jopen],[data-estopen],[data-goday],[data-buy],[data-validate],[data-exp],[data-fcity],[data-sgo],[data-place],[data-dish],[data-act],[data-flight],[data-vgo],[data-up],[data-exp],[data-hotel],[data-dica],[data-tab],[data-day],[data-task],[data-pack],[data-gocity],[data-expmode]");
   if (!el) return;
   const ds = el.dataset;
   if (ds.close==="form") return closeForm();
