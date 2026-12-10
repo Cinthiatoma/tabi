@@ -1259,6 +1259,8 @@ nav.tabs button .tl{line-height:1.15}
 /* 2026-12-10: valor das compras como coluna à direita e total por pessoa */
 .cval{margin-left:auto;font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--on-surface)}
 .cpv{font-size:12px;font-weight:600;color:var(--on-surface-v);font-variant-numeric:tabular-nums}
+/* 2026-12-10: item da mala com seta, indicando que abre para editar */
+.check .chev{flex:0 0 auto;align-self:center;color:var(--muted);display:inline-flex}
 /* 2026-12-10: linha de pagamento das hospedagens em Reservas */
 .rmoney{display:flex;align-items:center;gap:8px;margin:0;padding:0;font:500 12px var(--font);color:var(--on-surface-v);background:none;border:0;cursor:pointer;text-align:left}
 .rmoney.urg{color:var(--tertiary);font-weight:700}
@@ -1296,7 +1298,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796923579";
+const APP_VER="1796923671";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -2861,7 +2863,7 @@ function checkRow(x, isPend, showGroup, grp, inMonth){
   const right = !isPend ? "" : dn ? duePill(x.due,true) : (okDate(x.due) ? `<button class="pillbtn" data-edittask="${esc(x.id)}" data-focusdue="1" title="Alterar data">${duePill(x.due,false)}</button>` : `<button class="setdate" data-edittask="${esc(x.id)}" data-focusdue="1">Definir data</button>`);
   const star = isPend && x.imp ? `<button class="star on" data-star="${esc(x.id)}" title="Desmarcar importante" aria-label="Importante">${mi("star")}</button>` : "";
   const meta = [right, x.resp?`<span class="who">${esc(x.resp)}</span>`:""].filter(Boolean).join("");
-  return `<div class="check ${dn?"done":""} ${isPend&&x.imp&&!dn?"imp":""}" data-${isPend?"task":"pack"}="${esc(x.id)}"><div class="box">${dn?"✓":""}</div><div class="lbl">${meta?`<div class="meta top">${meta}</div>`:""}<div class="ttl">${esc(x.t)}</div></div>${star}</div>`;
+  return `<div class="check ${dn?"done":""} ${isPend&&x.imp&&!dn?"imp":""}" data-${isPend?"task":"pack"}="${esc(x.id)}"><div class="box">${dn?"✓":""}</div><div class="lbl">${meta?`<div class="meta top">${meta}</div>`:""}<div class="ttl">${esc(x.t)}</div></div>${star}${isPend?"":`<span class="chev" aria-hidden="true">${mi("chevron_right")}</span>`}</div>`;
 }
 let doneOpen = false;
 const dm = s => +s.slice(8,10)+"/"+(+s.slice(5,7));
