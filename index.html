@@ -1282,6 +1282,9 @@ nav.tabs button .tl{line-height:1.15}
 }
 /* 2026-12-10: item da mala com seta, indicando que abre para editar */
 .check .chev{flex:0 0 auto;align-self:center;color:var(--muted);display:inline-flex}
+/* 2026-12-10: botão de editar o dia no roteiro mais visível */
+.dayhead .icobtn{background:var(--primary);border-color:var(--primary)}
+.dayhead .icobtn .mi{color:#fff;fill:#fff}
 /* 2026-12-10: linha de pagamento das hospedagens em Reservas */
 .rmoney{display:flex;align-items:center;gap:8px;margin:0;padding:0;font:500 12px var(--font);color:var(--on-surface-v);background:none;border:0;cursor:pointer;text-align:left}
 .rmoney.urg{color:var(--tertiary);font-weight:700}
@@ -1319,7 +1322,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796925021";
+const APP_VER="1796925213";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
