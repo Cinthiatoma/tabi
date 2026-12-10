@@ -5,6 +5,7 @@ Entrada nova no topo: `- AAAA-MM-DD · Quem (Claude/OpenCode) · o que mudou`.
 Detalhes completos: `git log`.
 
 ## 2026-12
+- 2026-12-10 · OpenCode · Despesas: desmarcar uma despesa paga pede confirmação antes de voltar para pendente.
 - 2026-12-10 · OpenCode · Cópia offline gera o PDF direto (A4, 14 páginas com os dados atuais) sem abrir a impressão; sem internet, cai na impressão.
 - 2026-12-10 · OpenCode · Carteira: "Adicionar" respeita o filtro (em Embarque abre o Check-in) e a página do item lista uma linha por pessoa (padrão do check-in), com anexo por pessoa; saiu o seletor "De quem? (toda a família)".
 - 2026-12-10 · OpenCode · Roteiro: sem chips de ingressos da Carteira e sem o cartão de anexos do dia (ingressos ficam na Carteira). Reservas: saiu a aba "Por tipo / Linha do tempo".

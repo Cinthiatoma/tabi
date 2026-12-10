@@ -1347,7 +1347,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796928397";
+const APP_VER="1796929949";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -3432,6 +3432,7 @@ document.addEventListener("click", ev=>{
   if (ds.pack){ state.malas[ds.pack] = !isPacked(ds.pack); save(); renderPendencias(); toast(state.malas[ds.pack]?"Na mala ✓":"Removido da mala"); return; }
   if (ds.pay){
     const e = get("expenses").find(x=>x.id===ds.pay); if(!e) return;
+    if (isPaid(e) && !confirm("Esta despesa está paga. Deseja marcá-la como pendente?")) return;
     state.paid[e.id] = !isPaid(e); save(); render(); toast(state.paid[e.id]?"Marcado como pago ✓":"Voltou para a pagar");
   }
 });
