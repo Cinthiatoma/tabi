@@ -2656,7 +2656,6 @@ function renderRoteiro(){
   $("#v-roteiro").innerHTML = `
     <div class="daychips" id="daychips">${days.map((x,i)=>`<div class="chip ${i===dayIdx?"active":""} ${x.d===t?"is-today":""} ${isSwapDay(x.d)?"swap":""}" data-day="${i}"><span>${wd(x.d)}</span><b>${x.d.slice(8,10)}</b><span class="cty">${esc(x.cidade)}</span></div>`).join("")}</div>
     ${swapCard(d, days[dayIdx-1])}
-    ${(()=>{ const ws=walItems().filter(x=>x.kind!=="emb"&&x.d===d.d); return ws.length?`<div class="wday">${ws.map(x=>`<button class="tkl" data-walgo="${esc(x.id)}">${mi(WAL_T[x.kind][1])} ${esc(x.t)}${x.nfiles?` (${x.nfiles})`:""} · Carteira</button>`).join("")}</div>`:""; })()}
     ${(()=>{ const fc=get("food").find(c=>nrm(c.c)===nrm(d.cidade)) || get("food").find(c=>nrm(d.cidade).includes(nrm(c.c))); if(!fc) return "";
       const hoje=(fc.onde||[]).filter(o=>o.d===d.d).map(o=>o.n), np=(fc.pratos||[]).filter(x=>!tasted(x.id)).length, nl=(fc.onde||[]).length;
       return `<button class="card shortcut guiac" data-guiacity="${esc(fc.id)}"><span class="sc-ic">${mi("restaurant")}</span><span class="grow"><b>Guia Gastronômico · ${esc(fc.c)}</b><small>${hoje.length?(d.d===t?"Hoje: ":"Neste dia: ")+hoje.map(esc).join(", "):`${nl} ${nl===1?"lugar":"lugares"} e ${np} ${np===1?"prato":"pratos"} para provar`}</small></span><span class="muted">${mi("chevron_right")}</span></button>`; })()}
@@ -2675,7 +2674,6 @@ function renderRoteiro(){
       ${(d.dicas||[]).map((x,i)=>`<div class="tip tipx" data-dica="${i}" title="Toque para editar"><div class="tiptxt">${mi("lightbulb","tipi")}<b>Dica:</b> ${withYen(linkText(x))}</div><button class="delchk" data-dicadel="${i}" title="Excluir dica" aria-label="Excluir dica">${mi("delete")}</button></div>`).join("")}
       <div class="dayextra"><button class="linkadd" data-dica="new">${mi("lightbulb")} dica</button>${(d.anexos||[]).length?"":`<button class="linkadd" data-daydocs="${dayIdx}">${mi("attach_file")} anexos</button>`}${d.notas||notesOpen===dayIdx?"":`<button class="linkadd" data-addnote="${dayIdx}">${mi("edit_note")} anotar</button>`}</div>
     </div>
-    ${(d.anexos||[]).length?`<div class="card"><div class="daydocs"><b>${mi("attach_file")} Anexos</b><button class="linkadd" data-daydocs="${dayIdx}">${mi("attach_file")} anexar</button></div>${attChips(d.anexos)}</div>`:""}
     ${d.notas||notesOpen===dayIdx?`<div class="card notes">
       <div class="notes-h"><b>${mi("edit_note")} Anotações</b><span class="muted" id="notesStatus"></span></div>
       <textarea id="dayNotes" data-notesday="${dayIdx}" placeholder="">${esc(d.notas||"")}</textarea>
@@ -2685,24 +2683,13 @@ function renderRoteiro(){
   if (notesOpen===dayIdx && !d.notas){ const ta=$("#dayNotes"); if(ta) setTimeout(()=>ta.focus(),50); }
 }
 
-let resMode = "tipo", jOpen = {};
+let jOpen = {};
 const isTrain = f => /🚄|🚆|🚌|🚃|🚅/.test(f.ic||"") || /shinkansen|\btrem\b|\bjr\b|expresso|skyliner|romancecar|limited express/i.test((f.rota||"")+" "+(f.info||"")+" "+(f.num||""));
 function renderHoteis(){
   const hs = get("hotels"), exps = get("expenses"), fl = get("flights");
   const noites = hs.reduce((a,h)=>a+nights(h),0);
   const KLM = "https://www.klm.com.br/trip/overview/trip-details/2bac15dc-3b65-44ef-b024-d51ede18fa59";
   const brlShort = v => v>=1000 ? "R$ "+(v/1000).toLocaleString("pt-BR",{maximumFractionDigits:1})+" mil" : brl(v);
-  const head = `<div class="seg"><button data-resmode="tipo" class="${resMode==="tipo"?"active":""}">Por tipo</button><button data-resmode="linha" class="${resMode==="linha"?"active":""}">Linha do tempo</button></div>`;
-  if (resMode==="linha"){
-    const ev=[]; fl.forEach(f=>ev.push({d:f.d, t:f.dep||"", mi:isTrain(f)?"train":/^KL/i.test(f.num||"")?"flight":"connecting_airports", title:f.rota, sub:[f.num, f.dep||f.arr?(f.dep||"—")+" → "+(f.arr||"—"):"horário a definir"].filter(Boolean).join(" · "), go:`data-flight="${esc(f.id)}"`}));
-    hs.forEach(h=>{ if(okDate(h.ini)) ev.push({d:h.ini, t:h.cin||"15:00", mi:"hotel", title:"Check-in · "+h.nome, sub:h.cidade+" · "+nights(h)+" noite(s)", go:`data-hotel="${esc(h.id)}"`});
-      if(okDate(h.fim)) ev.push({d:h.fim, t:h.cout||"10:00", mi:"luggage", title:"Check-out · "+h.nome, sub:h.cidade, go:`data-hotel="${esc(h.id)}"`}); });
-    ev.sort((a,b)=>(a.d+(a.t||"99")).localeCompare(b.d+(b.t||"99")));
-    let last=""; $("#v-hoteis").innerHTML = head + `<div class="card">${ev.map(e=>{ const hd = e.d!==last ? `<div class="tlday">${wd(e.d)} ${ddmm(e.d)}</div>` : ""; last=e.d;
-      return hd+`<div class="evrow" ${e.go}><div class="et">${esc(e.t||"—")}</div><span class="evic">${mi(e.mi)}</span><div class="grow"><div style="font-weight:700;font-size:var(--t-sm)">${esc(e.title)}</div><div class="muted" style="font-size:var(--t-xs)">${esc(e.sub)}</div></div><span class="muted">${mi("chevron_right")}</span></div>`; }).join("")}</div>
-      <div class="muted" style="font-size:var(--t-xs);margin-top:6px">Horários de check-in/out sem cadastro aparecem como 15:00 / 10:00.</div>`;
-    return;
-  }
   const okBadge = a => (a||[]).length?`<span class="pill cok">Comprovante OK</span>`:"";
   const legRow = f => `<div class="leg" data-flight="${esc(f.id)}" title="Toque para editar"><div class="ld">${wd(f.d)} ${ddmm(f.d)}</div><div class="grow"><div class="lr">${esc(f.rota)}</div><div class="ls">${f.num?`<b>${esc(f.num)}</b> · `:""}${f.dep||f.arr?`${esc(f.dep||"—")} → ${esc(f.arr||"—")}`:`<span class="muted">horário a definir</span>`}</div></div><span class="muted">${mi("chevron_right")}</span></div>`;
   /* voos: trechos com o mesmo localizador e datas próximas viram uma viagem (ida / volta) */
@@ -2746,7 +2733,7 @@ function renderHoteis(){
       <p class="vsub">${ftime(f0.d,f0.dep)} → ${ftime(fl_.d===f0.d&&fl_.arr&&f0.dep&&fl_.arr<fl_.dep?iso(new Date(D(fl_.d).getTime()+864e5)):fl_.d, fl_.arr)}${f0.loc?" · "+esc(f0.loc):""}${f0.num&&L.length===1?" · "+esc(f0.num):""}</p>
       ${flightMoney(L)}</div>${stCol(stPill(stOfJ(L), L.length>1?`data-rst="j:${L.map(l=>esc(l.id)).join(",")}"`:`data-rst="f:${esc(f0.id)}"`), payTag(L.find(x=>payDue(x))||f0, stOfJ(L)))}</div>
       ${open?`<div class="vlegs">${L.map(legRow).join("")}${f0.loc?`<div class="hact"><button class="mini" data-copy="${esc(f0.loc)}">${mi("content_copy")}${esc(f0.loc)}</button>${air?`<a class="mini" href="${KLM}" target="_blank" rel="noopener" data-stop="1">KLM ↗</a>`:""}</div>`:""}</div>`:""}`; };
-  $("#v-hoteis").innerHTML = head + `
+  $("#v-hoteis").innerHTML = `
     <div class="h2">Hospedagens<span class="sp"></span><span class="hint2">Toque no status para alterar</span></div>
     ${hs.slice().sort((a,b)=>(a.ini||"").localeCompare(b.ini||"")).map(hotelCard).join("")}
     <div class="addrow"><button class="addsm" data-hotel="new">+ Hospedagem</button></div>
@@ -3307,7 +3294,6 @@ document.addEventListener("click", ev=>{
   if (ds.taskchk){ const x=get("tasks").flatMap(g=>g.items).find(y=>y.id===ds.taskchk); if(x){ state.done[x.id]=!isDone(x); save(); render(); toast(isDone(x)?"Concluída ✓":"Reaberta"); } return; }
   if (ds.guiacity){ roteiroMode="comida"; foodCity=ds.guiacity; renderRoteiro(); renderHeader(); window.scrollTo(0,0); return; }
   if (ds.rmode){ roteiroMode=ds.rmode; if(current!=="roteiro") return go("roteiro"); renderRoteiro(); renderHeader(); window.scrollTo(0,0); return; }
-  if (ds.resmode){ resMode=ds.resmode; return renderHoteis(); }
   if (ds.actdone){ state.done[ds.actdone]=!state.done[ds.actdone]; if(!state.done[ds.actdone]) delete state.done[ds.actdone]; save(); return renderRoteiro(); }
   if (ds.daydocs) return dayDocsForm(+ds.daydocs);
   if (ds.visit){ const k="l:"+ds.visit; state.provei[k]=!state.provei[k]; if(!state.provei[k]) delete state.provei[k]; save(); renderRoteiro(); return toast(state.provei[k]?"Marcado como visitado ✓":"Desmarcado"); }
