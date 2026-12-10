@@ -1253,6 +1253,9 @@ nav.tabs .wrap{max-width:520px;padding:5px;border-radius:12px;background:var(--s
 nav.tabs button{padding:4px 0 3px;gap:3px}
 nav.tabs button .mi{width:20px;height:20px}
 nav.tabs button .tl{line-height:1.15}
+/* 2026-12-10: total previsto das compras no cabeçalho da lista */
+.ctot{grid-template-columns:1.5fr 1fr 1fr;padding:12px 4px;margin:0 0 6px}
+.ctot b{font-size:var(--t-lg)}
 .chip{border:0!important;border-radius:10px!important;padding:8px 12px 10px;box-shadow:inset 0 -4px 0 var(--s-mid)}
 .chip.active{background:var(--primary)!important;box-shadow:inset 0 -4px 0 var(--accent)}
 .chip.swap{box-shadow:inset 0 -4px 0 var(--accent)}
@@ -1287,7 +1290,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796919155";
+const APP_VER="1796919281";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -2657,17 +2660,19 @@ function renderCompras(){
   const it = get("compras"), done = it.filter(x=>x.ok).length;
   const EX=get("expenses");
   const row = x=>{ const ex=x.exp&&EX.find(e=>e.id===x.exp);
-    return `<div class="crow ${x.ok?"done":""}" data-buy="${esc(x.id)}"><div class="box">${x.ok?"✓":""}</div><div class="grow ct">${esc(x.t)}${ex?`<small class="cexp">${mi("payments")} Despesa lançada · ${brl(ex.v)}</small>`:+x.pv>0?`<small>${x.pm==="JPY"?jpy(x.pv):brl(+x.pv)} previsto</small>`:""}</div>${ex?"":`<button class="clanc" data-buyexp="${esc(x.id)}" title="Lançar como despesa">${mi("payments")}<span>Lançar</span></button>`}</div>`; };
+    return `<div class="crow ${x.ok?"done":""}" data-buy="${esc(x.id)}"><div class="box">${x.ok?"✓":""}</div><div class="grow ct">${esc(x.t)}${ex?`<small class="cexp">${mi("payments")} Despesa lançada · ${brl(ex.v)}</small>`:+x.pv>0?`<small>média ${x.pm==="JPY"?jpy(x.pv):brl(+x.pv)}</small>`:""}</div>${ex?"":`<button class="clanc" data-buyexp="${esc(x.id)}" title="Lançar como despesa">${mi("payments")}<span>Lançar</span></button>`}</div>`; };
   const people = RESP.filter(r=>r!=="Família").concat(["Família"]), extra=[...new Set(it.map(respOf))].filter(r=>!people.includes(r));
   const rows = people.concat(extra).map(r=>{ const L=it.filter(x=>respOf(x)===r).sort((a,b)=>(!!a.ok)-(!!b.ok)), dn=L.filter(x=>x.ok).length;
     return `<div class="cpers"><div class="cph"><b>${esc(r)}</b>${L.length?`<span class="cpn">${dn}/${L.length}</span>`:""}<span class="sp"></span><button class="addsm" data-buyadd="${r==="Sem definir"?"1":esc(r)}">+ Item</button></div>
       ${L.length?`<div class="card list0">${L.map(row).join("")}</div>`:`<div class="cpe">Nenhum item.</div>`}</div>`; }).join("");
-  const prev = it.filter(x=>+x.pv>0), prevBRL = prev.reduce((a,x)=>a+(x.pm==="JPY"?(+x.pv)*rate():(+x.pv)),0);
+  const prev = it.filter(x=>+x.pv>0), prevBRL = prev.reduce((a,x)=>a+(x.pm==="JPY"?(+x.pv)*rate():(+x.pv)),0), prevJPY = prev.filter(x=>x.pm==="JPY").reduce((a,x)=>a+(+x.pv),0);
   const lojas = get("days").filter(d=>(d.lista&&d.lista.length)||(d.enderecos&&d.enderecos.length));
   $("#v-pendencias").innerHTML = lSeg() + `
     <div class="h2">Lista de compras <small>(${it.length})</small></div>
+    <div class="card sumrow ctot"><div><b>${brl(prevBRL)}</b><span>total previsto</span></div><div><b>${it.length-done}</b><span>a comprar</span></div><div><b>${done}</b><span>comprados</span></div></div>
+    <div class="hsub">${prev.length ? `${prevJPY>0?`Inclui ${jpy(prevJPY)} convertidos pela cotação de hoje. `:""}Os valores médios são uma referência e não entram em Despesas.` : "Toque em um item para informar o valor médio dele."}</div>
     ${rows}
-    <div class="hsub">${it.length?`${done} de ${it.length} comprados · `:""}${prev.length?`previsto ${brl(prevBRL)} (não entra em Despesas)`:"Toque no quadrado para marcar como comprado."}</div>
+    <div class="hsub">Toque no quadrado para marcar como comprado ou no item para editar.</div>
     ${lojas.length?`<div class="h2">Lojas no roteiro</div>${lojas.map(d=>`<div class="card shop" data-goday="${get("days").indexOf(d)}"><div class="shh">${ddmm(d.d)} · ${esc(d.titulo)}</div>
       ${d.lista&&d.lista.length?`<div class="shl">${d.lista.map(esc).join(", ")}</div>`:""}${(d.enderecos||[]).map(([n,a])=>`<div class="shl"><b>${esc(n)}</b>${a?` — ${esc(a)}`:""}</div>`).join("")}</div>`).join("")}`:""}
     <div class="card taxfree"><b>Tax-free com passaporte</b><span>Desde 01/11/2026: paga-se com imposto na loja (mín. ¥5.000 na mesma loja e dia) e o reembolso é feito em Narita, na alfândega, antes do check-in. Leve as compras com você.</span></div>`;
@@ -2684,8 +2689,8 @@ function buyForm(id, who){
   openForm({title:x?"Editar item":"Novo item de compra", fields:[
     {k:"t", label:"Item", value:x?x.t:"", req:true, ph:"Ex.: Kit Kat de matcha"},
     {k:"resp", label:"De quem", type:"select", options:[["","—"],...RESP.map(r=>[r,r])], value:x&&x.resp?respOf(x):(who||"")},
-    {type:"row", fields:[{k:"pv", label:"Valor previsto (opcional)", type:"number", value:x&&x.pv?x.pv:""},{k:"pm", label:"Moeda", type:"select", options:[["BRL","R$ (reais)"],["JPY","¥ (ienes)"]], value:x&&x.pm?x.pm:"JPY"}]},
-    {type:"hint", text:"O valor previsto é só uma referência e não soma no total de Despesas."},
+    {type:"row", fields:[{k:"pv", label:"Valor médio (estimativa)", type:"number", value:x&&x.pv?x.pv:""},{k:"pm", label:"Moeda", type:"select", options:[["BRL","R$ (reais)"],["JPY","¥ (ienes)"]], value:x&&x.pm?x.pm:"JPY"}]},
+    {type:"hint", text:"O valor médio é só uma referência e não entra no total de Despesas."},
     ...(x && !(x.exp && get("expenses").some(e=>e.id===x.exp)) ? [{type:"btn", label:"Lançar como despesa", act:"buyexp", id:x.id}] : [])
   ], onSave:v=>{
     const t=(v.t||"").trim(); if(!t) return "Escreva o item";
