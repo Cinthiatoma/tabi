@@ -1256,6 +1256,9 @@ nav.tabs button .tl{line-height:1.15}
 /* 2026-12-10: total previsto das compras no cabeçalho da lista */
 .ctot{grid-template-columns:1.5fr 1fr 1fr;padding:12px 4px;margin:0 0 6px}
 .ctot b{font-size:var(--t-lg)}
+/* 2026-12-10: linha de pagamento das hospedagens em Reservas */
+.rmoney{display:flex;align-items:center;gap:8px;margin:0;padding:0;font:500 12px var(--font);color:var(--on-surface-v);background:none;border:0;cursor:pointer;text-align:left}
+.rmoney.urg{color:var(--tertiary);font-weight:700}
 .chip{border:0!important;border-radius:10px!important;padding:8px 12px 10px;box-shadow:inset 0 -4px 0 var(--s-mid)}
 .chip.active{background:var(--primary)!important;box-shadow:inset 0 -4px 0 var(--accent)}
 .chip.swap{box-shadow:inset 0 -4px 0 var(--accent)}
@@ -1290,7 +1293,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796919281";
+const APP_VER="1796919556";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -1806,8 +1809,10 @@ document.addEventListener("input", ev=>{ const n=ev.target&&ev.target.name; if([
 document.addEventListener("change", ev=>{ const n=ev.target&&ev.target.name; if(n==="moeda"||n==="data") cotSync(n==="data"||(n==="moeda"&&ev.target.value==="JPY"&&!$("#theForm").dataset.rdate)); else if(n==="forma") cotSync(false); });
 function expenseForm(id, pre){
   const e = id ? get("expenses").find(x=>x.id===id) : null; pre = (!e && pre) || {};
+  const hotelDe = e ? get("hotels").find(x=>x.exp===e.id) : null;
   openForm({title:e?"Editar despesa":"Nova despesa", fields:[
     {k:"d", label:"Descrição", value:e?e.d:(pre.d||""), req:true},
+    ...(hotelDe?[{type:"hint", text:"Esta é a despesa da hospedagem “"+hotelDe.nome+"”: o nome acompanha a reserva."}]:[]),
     {type:"row", fields:[{k:"v", label:"Valor", type:"number", value:e?(e.yen||e.v):(pre.v||""), req:true},{k:"moeda", label:"Moeda", type:"select", options:[["BRL","R$ (reais)"],["JPY","¥ (ienes)"]], value:e?(e.yen?"JPY":"BRL"):(pre.moeda||"BRL")}]},
     {type:"row", fields:[{k:"tipo", label:"Tipo", type:"select", options:[...new Set([...(e?[e.tipo]:[]),...EXP_TYPES])], value:e?e.tipo:(pre.tipo||"Outros")},{k:"forma", label:"Pagamento", type:"select", options:[["","—"],...[...new Set([...(e&&e.forma?[e.forma]:[]),...PAY_FORMS])].map(x=>[x,x])], value:e?e.forma||"":""}]},
     {type:"row", fields:[{k:"data", label:"Data da compra", type:"date", value:e?e.data:iso(today())},{k:"vence", label:"Pagar até", type:"date", value:e?e.vence||"":""}]},
@@ -1827,11 +1832,10 @@ function expenseForm(id, pre){
     const nid = id || newId("e-");
     mutate("expenses", arr=>{
       const i = arr.findIndex(x=>x.id===nid);
-      const it = Object.assign(i>=0?arr[i]:{id:nid}, {d:v.d, v:Math.round(val*100)/100, tipo:v.tipo, data:v.data||undefined, vence:v.vence||undefined, est:v.est||undefined, resp:(v.resp||"").trim()||undefined, forma:v.forma||undefined, yen:yen||undefined, rate:yen?+rUsed.toFixed(5):undefined, rateDate:yen?rDate:undefined});
+      const it = Object.assign(i>=0?arr[i]:{id:nid}, {d:hotelDe?hotelDe.nome:v.d, v:Math.round(val*100)/100, tipo:v.tipo, data:v.data||undefined, vence:v.vence||undefined, est:v.est||undefined, resp:(v.resp||"").trim()||undefined, forma:v.forma||undefined, yen:yen||undefined, rate:yen?+rUsed.toFixed(5):undefined, rateDate:yen?rDate:undefined});
       if (i<0) arr.push(it);
     });
-    // mantém hotel vinculado em sincronia
-    const h = get("hotels").find(x=>x.exp===nid);
+    // despesa de uma hospedagem: a descrição é o nome da reserva
     state.paid[nid]=v.pago; save();
     if (pre.onSaved) pre.onSaved(nid);
   }, onDelete:e?()=>deleteExpense(id):null,
@@ -1855,8 +1859,7 @@ function hotelForm(id){
     {type:"row", fields:[{k:"ini", label:"Check-in", type:"date", value:h?h.ini:"2027-01-19", req:true},{k:"fim", label:"Check-out", type:"date", value:h?h.fim:"2027-01-20", req:true}]},
     {type:"row", fields:[{k:"cin", label:"Hora check-in", type:"time", value:h?h.cin||"":""},{k:"cout", label:"Hora check-out", type:"time", value:h?h.cout||"":""}]},
     {type:"sec", label:"Reserva"},
-    {k:"st", label:"Status", type:"select", options:RST.map(r=>[r[0],r[1]]), value:h?hotelSt(h):"reservado"},
-    {k:"pagto", label:"Pagar até", type:"date", value:h?payDue(h):""},
+    {k:"st", label:"Status", type:"select", options:[["pendente","Pendente"],["reservado","Reservado"]], value:h&&hotelSt(h)==="pendente"?"pendente":"reservado"},
     {type:"row", fields:[{k:"site", label:"Reservado em", value:h?h.site:"", list:["Booking","Agoda","IKYU","Hoshino Resorts","Airbnb","Direto"]},{k:"reserva", label:"Nº da reserva", value:h?h.reserva||"":""}]},
     {k:"link", label:"Link da minha reserva", type:"url", value:h?h.link:"", ph:"https://"},
     {type:"sec", label:"Contato e endereço"},
@@ -1866,18 +1869,18 @@ function hotelForm(id){
     {type:"sec", label:"Mais"},
     {k:"obs", label:"Observação", type:"textarea", cls:"short", value:h?h.obs:""},
     {k:"anexos", label:"Comprovantes (voucher, recibo…)", type:"attach", value:h?h.anexos:[]},
-    {type:"hint", text:"Valores e pagamentos são controlados na aba Gastos."}
+    {type:"hint", text: e ? `Pagamento: ${brl(e.v)} · ${isPaid(e)?"pago":(okDate(e.vence)?"a pagar até "+ddmm(e.vence)+"/"+e.vence.slice(0,4):"a pagar")}. Para alterar, abra esta despesa na aba Despesas.` : "Esta hospedagem ainda não tem gasto lançado na aba Despesas."}
   ], onSave:v=>{
     if (!v.nome || !okDate(v.ini) || !okDate(v.fim)) return "Preencha hotel e datas";
     if (v.fim < v.ini) return "Check-out antes do check-in";
     const nid = id || newId("h-");
     mutate("hotels", arr=>{
       const i=arr.findIndex(x=>x.id===nid);
-      const it=Object.assign(i>=0?arr[i]:{id:nid},{nome:v.nome,cidade:v.cidade,ini:v.ini,fim:v.fim,st:v.st,pagto:okDate(v.pagto)?v.pagto:"",quartos:parseInt(v.quartos)||1,site:v.site,siteUrl:v.siteUrl||undefined,link:v.link||undefined,obs:v.obs||undefined,anexos:parseAtt(v.anexos),reserva:v.reserva||undefined,tel:v.tel||undefined,cin:v.cin||undefined,cout:v.cout||undefined,endereco:v.endereco||undefined,enderecoJP:v.enderecoJP||undefined});
+      const it=Object.assign(i>=0?arr[i]:{id:nid},{nome:v.nome,cidade:v.cidade,ini:v.ini,fim:v.fim,st:v.st==="pendente"?"pendente":"reservado",valor:undefined,pagto:undefined,quartos:parseInt(v.quartos)||1,site:v.site,siteUrl:v.siteUrl||undefined,link:v.link||undefined,obs:v.obs||undefined,anexos:parseAtt(v.anexos),reserva:v.reserva||undefined,tel:v.tel||undefined,cin:v.cin||undefined,cout:v.cout||undefined,endereco:v.endereco||undefined,enderecoJP:v.enderecoJP||undefined});
       if (i<0) arr.push(it);
       arr.sort((a,b)=>a.ini.localeCompare(b.ini));
     });
-    { const hh=get("hotels").find(x=>x.id===nid); if (hh&&hh.exp) mutate("expenses", arr=>{ const e=arr.find(y=>y.id===hh.exp); if(e) e.vence=okDate(v.pagto)?v.pagto:undefined; }); }
+    { const hh=get("hotels").find(x=>x.id===nid); if (hh&&hh.exp) mutate("expenses", arr=>{ const x=arr.find(y=>y.id===hh.exp); if(x) x.d=hh.nome; }); }
   }, onDelete:h?()=>{ mutate("hotels", arr=>{ const i=arr.findIndex(x=>x.id===id); if(i>=0) arr.splice(i,1); }); }:null,
   deleteNote:"Os gastos desta hospedagem continuam na aba Gastos."});
 }
@@ -1885,13 +1888,26 @@ function hotelForm(id){
 function flightTask(f){ return f && f.task ? get("tasks").flatMap(g=>g.items).find(x=>x.id===f.task) : null; }
 function flightOk(f){ const tk=flightTask(f); return tk ? isDone(tk) : !!f.ok; }
 const RST = [["pendente","Pendente","Pendente"],["reservado","Reservado · a pagar","Reservado · a pagar"],["comprado","Pago","Pago"]];
-function payDue(x){ const e=x.exp&&get("expenses").find(y=>y.id===x.exp); return (e&&okDate(e.vence)&&e.vence) || (okDate(x.pagto)?x.pagto:""); }
+/* 2026-12-10: Reservas guarda a estadia; o dinheiro (valor, prazo e "pago") mora só na despesa vinculada */
+const hotelExp = h => (h && h.exp) ? get("expenses").find(y=>y.id===h.exp) : null;
+function payDue(x){ const e=x.exp&&get("expenses").find(y=>y.id===x.exp); if (e) return okDate(e.vence)?e.vence:""; return okDate(x.pagto)?x.pagto:""; }
 function payLine(x, st){ const d=payDue(x); if(st!=="reservado"||!d) return ""; const n=daysUntil(d); return `<p class="rpay ${n<=7?"urg":""}">${mi("schedule")} Pagar até ${ddmm(d)}/${d.slice(0,4)}${n<0?" · atrasado":n===0?" · hoje":n<=7?` · em ${n} dia${n>1?"s":""}`:""}</p>`; }
 function payTag(x, st){ const d=payDue(x); if(st!=="reservado"||!d) return ""; const n=daysUntil(d); return `<span class="rpt ${n<=7?"urg":""}">Pagar até ${ddmm(d)}/${d.slice(2,4)}</span>`; }
 const stCol = (pill, tag) => tag ? `<span class="rstcol">${pill}${tag}</span>` : pill;
-function hotelSt(h){ if (RST.some(r=>r[0]===h.st)) return h.st; const e=h.exp&&get("expenses").find(x=>x.id===h.exp); return e&&isPaid(e) ? "comprado" : "reservado"; }
+function hotelSt(h){ if (h.st==="pendente") return "pendente"; const e=hotelExp(h); return e&&isPaid(e) ? "comprado" : "reservado"; }
 function flightSt(f){ if (RST.some(r=>r[0]===f.st)) return f.st; return flightOk(f) ? "comprado" : "pendente"; }
-const stPill = (st, attr) => `<button class="pill rst ${st}" ${attr} title="Toque para mudar o status">${RST.find(r=>r[0]===st)[2]}</button>`;
+const stPill = (st, attr, lbl) => `<button class="pill rst ${st}" ${attr} title="Toque para mudar o status">${lbl||RST.find(r=>r[0]===st)[2]}</button>`;
+/* linha de pagamento da hospedagem em Reservas: só leitura; alterações acontecem na despesa */
+function hotelMoney(h){
+  const e=hotelExp(h); if (!e) return `<p class="rmoney"><span class="muted">Sem gasto lançado</span><button class="linkbtn" data-exph="${esc(h.id)}">+ Lançar gasto</button></p>`;
+  const d=payDue(h), n=d?daysUntil(d):999, aberto=!isPaid(e);
+  const txt = !aberto ? "pago" : d ? "pagar até "+ddmm(d)+"/"+d.slice(0,4) : "a pagar";
+  return `<button class="rmoney ${aberto&&n<=7?"urg":""}" data-exp="${esc(e.id)}" title="Abrir a despesa">${brl(e.v)} · ${txt}</button>`;
+}
+function lancarGastoHotel(hid){
+  const h=hotelById(hid); if(!h) return;
+  expenseForm(null, {d:h.nome, tipo:"Hotéis", onSaved:nid=>mutate("hotels", arr=>{ const x=arr.find(y=>y.id===hid); if(x) x.exp=nid; })});
+}
 function setFlightSt(f, st){ const ok = st!=="pendente"; const tk=flightTask(f); if (tk) state.done[tk.id]=ok;
   mutate("flights", arr=>{ const x=arr.find(y=>y.id===f.id); if(x){ x.st=st; x.ok=ok; } }); }
 function setFlightOk(f, ok){
@@ -2120,6 +2136,7 @@ function runChecks(){
     const dd = okDate(exps[i].data) && okDate(exps[j].data) && exps[i].data!==exps[j].data;
     if (!dd && exps[i].tipo===exps[j].tipo && s.every(w=>l.includes(w))) add("warn","Despesas","Possível despesa duplicada",exps[i].d+" ("+brl(exps[i].v)+") e "+exps[j].d+" ("+brl(exps[j].v)+").","exp:"+exps[i].id); }
   hotels.forEach(h=>{ if (hotelSt(h)==="pendente") add("warn","Hospedagem","Hospedagem pendente: "+h.nome,"Ainda não reservada.","hotel:"+h.id); });
+  hotels.forEach(h=>{ if (hotelSt(h)!=="pendente" && !hotelExp(h)) add("warn","Hospedagem",h.nome+": sem gasto lançado","Lance o valor em Despesas para o orçamento ficar completo.","hotel:"+h.id); });
   // Pendências
   const open=tasks.filter(x=>!isDone(x));
   open.filter(x=>okDate(x.due)&&daysUntil(x.due)<0).forEach(x=>add("crit","Pendências","Atrasada: "+x.t,"O prazo era "+ddmm(x.due)+".","task:"+x.id));
@@ -2587,7 +2604,7 @@ let resMode = "tipo", jOpen = {};
 const isTrain = f => /🚄|🚆|🚌|🚃|🚅/.test(f.ic||"") || /shinkansen|\btrem\b|\bjr\b|expresso|skyliner|romancecar|limited express/i.test((f.rota||"")+" "+(f.info||"")+" "+(f.num||""));
 function renderHoteis(){
   const hs = get("hotels"), exps = get("expenses"), fl = get("flights");
-  const total = hs.reduce((a,h)=>a+(+h.valor||0),0), noites = hs.reduce((a,h)=>a+nights(h),0);
+  const noites = hs.reduce((a,h)=>a+nights(h),0);
   const KLM = "https://www.klm.com.br/trip/overview/trip-details/2bac15dc-3b65-44ef-b024-d51ede18fa59";
   const brlShort = v => v>=1000 ? "R$ "+(v/1000).toLocaleString("pt-BR",{maximumFractionDigits:1})+" mil" : brl(v);
   const head = `<div class="seg"><button data-resmode="tipo" class="${resMode==="tipo"?"active":""}">Por tipo</button><button data-resmode="linha" class="${resMode==="linha"?"active":""}">Linha do tempo</button></div>`;
@@ -2629,7 +2646,8 @@ function renderHoteis(){
   const hotelCard = h => { const n=nights(h), su=siteUrl(h), rl=safeUrl(h.link), code=resCode(h), tel=telHref(h.tel), anx=(h.anexos||[]).length;
     const links=[rl?`<a href="${rl}" target="_blank" rel="noopener" data-stop="1">Minha reserva ↗</a>`:"", code?`<button class="lnk" data-copy="${esc(code)}">nº ${esc(code)}</button>`:""].filter(Boolean).join(" · ");
     return `<article class="card rh" data-hotel="${esc(h.id)}" title="Toque para editar">
-      <div class="rhh"><div class="grow"><h3>${esc(h.nome)}</h3><p>${ddmm(h.ini)} → ${ddmm(h.fim)} · ${esc(h.cidade)} (${n} diária${n!==1?"s":""})${(+h.quartos||1)>1?` · ${h.quartos} quartos`:""}</p></div>${stCol(stPill(hotelSt(h), `data-rst="h:${esc(h.id)}"`), payTag(h, hotelSt(h)))}</div>
+      <div class="rhh"><div class="grow"><h3>${esc(h.nome)}</h3><p>${ddmm(h.ini)} → ${ddmm(h.fim)} · ${esc(h.cidade)} (${n} diária${n!==1?"s":""})${(+h.quartos||1)>1?` · ${h.quartos} quartos`:""}</p></div>${stPill(hotelSt(h), `data-rst="h:${esc(h.id)}"`, hotelSt(h)==="reservado"&&!hotelExp(h)?"Reservado":null)}</div>
+      ${hotelMoney(h)}
       ${h.cin||h.cout?`<p class="rhs">Check-in ${esc(h.cin||"—")} · Check-out ${esc(h.cout||"—")}</p>`:""}
       ${h.obs?`<p class="rho">Obs.: ${linkText(h.obs)}</p>`:""}
       ${links?`<p class="rhl">${links}</p>`:""}
@@ -3254,13 +3272,18 @@ document.addEventListener("click", ev=>{
     deleteExpense(ds.expdel); renderGastos(); toast("Gasto excluído"); return;
   }
   if (ds.exp) return expenseForm(ds.exp==="new"?null:ds.exp);
+  if (ds.exph) return lancarGastoHotel(ds.exph);
   if (ds.hotel) return hotelForm(ds.hotel==="new"?null:ds.hotel);
   if (ds.rst){ const [k,id]=[ds.rst.slice(0,1), ds.rst.slice(2)]; const order=RST.map(r=>r[0]);
     if (k==="j"){ const ids=id.split(","), L=get("flights").filter(x=>ids.includes(x.id)); if(!L.length) return; const o=order, cur=o[Math.min(...L.map(l=>o.indexOf(flightSt(l))))], nx=o[(o.indexOf(cur)+1)%3];
       L.forEach(l=>setFlightSt(l,nx)); renderHoteis(); return toast(RST.find(r=>r[0]===nx)[1]); }
     if (k==="f"){ const f=get("flights").find(x=>x.id===id); if(!f) return; const nx=order[(order.indexOf(flightSt(f))+1)%3]; setFlightSt(f,nx); renderHoteis(); return toast(RST.find(r=>r[0]===nx)[1]); }
-    const h=get("hotels").find(x=>x.id===id); if(!h) return; const nx=order[(order.indexOf(hotelSt(h))+1)%3];
-    mutate("hotels", arr=>{ const x=arr.find(y=>y.id===id); if(x) x.st=nx; }); renderHoteis(); return toast(RST.find(r=>r[0]===nx)[1]); }
+    /* hospedagem: Pendente → Reservado → Pago. O "pago" é gravado na despesa vinculada, único lugar do dinheiro */
+    const h=get("hotels").find(x=>x.id===id); if(!h) return; const st=hotelSt(h), e=hotelExp(h);
+    if (st==="pendente"){ mutate("hotels", arr=>{ const x=arr.find(y=>y.id===id); if(x) x.st="reservado"; }); renderHoteis(); return toast("Reservado"); }
+    if (st==="reservado" && e && !isPaid(e)){ state.paid[e.id]=true; save(); renderHoteis(); return toast("Pago · registrado em Despesas"); }
+    if (!e) return lancarGastoHotel(id);
+    return expenseForm(e.id); }
   if (ds.flok){ const f=get("flights").find(x=>x.id===ds.flok); if(!f) return; const ok=!flightOk(f); setFlightOk(f, ok); renderHoteis(); toast(ok?"Trecho resolvido ✓":"Voltou para pendente"); return; }
   if (ds.flight) return ds.flight==="newtrain" ? flightForm(null,true) : flightForm(ds.flight==="new"?null:ds.flight);
   if (ds.editday) return dayForm(+ds.editday);

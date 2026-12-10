@@ -5,6 +5,7 @@ Entrada nova no topo: `- AAAA-MM-DD · Quem (Claude/OpenCode) · o que mudou`.
 Detalhes completos: `git log`.
 
 ## 2026-12
+- 2026-12-10 · OpenCode · Reservas × Despesas: a hospedagem mostra só estadia e reserva; valor, prazo e "pago" vêm só da despesa vinculada. Tocar em "Reservado · a pagar" marca a despesa como paga; hospedagem sem despesa mostra "+ Lançar gasto"; a validação avisa hospedagem sem gasto lançado.
 - 2026-12-10 · OpenCode · Listas › Compras: campo por item renomeado para "Valor médio" e total previsto fixo no cabeçalho da lista (com a conversão dos itens em iene).
 - 2026-12-10 · OpenCode · Roteiro: Guia Gastronômico volta a ter o ícone verde e ganha fundo amarelo claro para destacar.
 - 2026-12-10 · OpenCode · Roteiro: Guia Gastronômico com ícone em vermelho de destaque. Dados: item TeamLab Planets removido da Carteira.

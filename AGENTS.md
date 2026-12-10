@@ -48,3 +48,11 @@ Nenhuma das duas vê a outra diretamente: elas só se enxergam pelo que está co
 - Aplicado do redesign, e só isso: aba ativa do menu inferior em azul-marinho (escura) e faixa inferior nos dias do roteiro (vermelha no dia ativo e nos dias de troca de hotel).
 - Interface em português do Brasil. Textos curtos.
 - Mudanças pequenas e focadas; não reescrever o arquivo inteiro.
+
+## Reservas × Despesas (regra de dados)
+
+- Reservas (`hotels`) guarda só estadia e reserva: nome, cidade, datas, horários, nº da reserva, links, contatos, anexos.
+- O dinheiro (valor, prazo, pago ou não, quem pagou, forma) mora **só na despesa vinculada** (`expenses`), apontada por `hotel.exp`.
+- Não recriar campos de valor ou pagamento dentro da hospedagem. "Pago" da hospedagem é derivado: a despesa vinculada está paga.
+- O nome da despesa vinculada acompanha o nome da hospedagem (sincronizado ao salvar a reserva).
+- Voos e trens ainda guardam o próprio prazo (`pagto`), sem despesa vinculada.
