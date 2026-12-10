@@ -5,6 +5,7 @@ Entrada nova no topo: `- AAAA-MM-DD · Quem (Claude/OpenCode) · o que mudou`.
 Detalhes completos: `git log`.
 
 ## 2026-12
+- 2026-12-10 · OpenCode · Reservas: o botão "+ Lançar gasto" dos transportes aparece só nos que ainda não foram comprados (os já comprados têm o gasto em Despesas).
 - 2026-12-10 · OpenCode · Roteiro: botão de editar o dia com fundo azul-marinho e ícone branco (mais visível).
 - 2026-12-10 · OpenCode · Lista de compras: remove a dica "Toque no quadrado…".
 - 2026-12-10 · OpenCode · Validar viagem: botão da análise do especialista movido para o topo, logo após o resumo.

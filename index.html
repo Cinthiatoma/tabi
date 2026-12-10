@@ -1322,7 +1322,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796925213";
+const APP_VER="1796925389";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -1960,6 +1960,8 @@ const flightExp = f => (f && f.exp) ? get("expenses").find(y=>y.id===f.exp) : nu
 function flightMoney(L){
   const legs = Array.isArray(L) ? L : [L], f0 = legs[0];
   if (legs.some(flightExp)) return "";
+  // já comprado = o gasto já existe em Despesas; o botão fica só para os próximos (pendentes/a reservar)
+  if (legs.every(l => flightSt(l) === "comprado")) return "";
   return `<p class="rmoney"><button class="linkbtn" data-fexp="${esc(f0.id)}">+ Lançar gasto</button></p>`;
 }
 function lancarGastoVoo(fid){ const f=get("flights").find(x=>x.id===fid); if(!f) return;
