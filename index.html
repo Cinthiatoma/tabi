@@ -1347,7 +1347,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796927235";
+const APP_VER="1796928211";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -3117,7 +3117,7 @@ function renderWal(){
     ${grp("Hoje · "+wd(td)+" "+ddmm(td), hoje, "today")}${grp("Próximos", prox)}
     ${used.length?`<button class="wgh wused" data-walused="1">Já usados (${used.length}) <span class="xchev ${walUsedOpen?"up":""}">${mi("expand_more")}</span></button>${walUsedOpen?`<div class="card list0 wold">${used.map(walRow).join("")}</div>`:""}`:""}
     <div style="height:70px"></div>
-  </div><button class="wfab" data-waladd="1">${mi("add")} Adicionar</button>`;
+  </div>${walFilter==="emb" ? `<button class="wfab" data-walcheckin="1">${mi("flight_takeoff")} Check-in</button>` : `<button class="wfab" data-waladd="1">${mi("add")} Adicionar</button>`}`;
 }
 function renderWalItem(){
   const x=get("wallet").find(y=>y.id===walSel); if(!x){ walSel=null; return renderWal(); }
@@ -3126,12 +3126,13 @@ function renderWalItem(){
   <div class="ckbody">
     <div class="card ckleg"><span class="wic ${cls}">${mi(ic)}</span><div class="grow"><b>${esc(lab)}${x.d?" · "+wd(x.d)+" "+ddmm(x.d)+"/"+x.d.slice(0,4):""}</b><small>${x.h?"Horário: "+esc(x.h):"Sem horário"}${x.d?" · ligado ao roteiro do dia":""}</small></div></div>
     <div class="h2">Arquivos (${fs.length}) <span class="sp"></span><small class="muted">PDF ou imagem</small></div>
-    <div class="card list0">${fs.length?fs.map(a=>{ const j=(x.files||[]).indexOf(a); return `<div class="ckrow"><span class="ckav c${Math.max(0,W.indexOf(a.who))%4} ${a.who?"":"nwho"}">${esc(a.who?walWhoShort(a.who):"?")}</span><div class="grow">
-      <a class="wopen" href="${attUrl(a)}" target="_blank" rel="noopener" data-stop="1">${mi(/pdf/i.test(a.type||"")?"description":"image")}<span>${esc(a.name||"arquivo")}</span></a>
-      <select class="wwho" data-walwho="${esc(x.id)}|${j}"><option value="">De quem? (toda a família)</option>${W.map(w=>`<option ${a.who===w?"selected":""}>${esc(w)}</option>`).join("")}</select></div>
-      <button class="ckdel" data-waldel="${esc(x.id)}|${j}" aria-label="Excluir">${mi("delete")}</button></div>`; }).join(""):`<div class="ckrow"><small class="muted">Nenhum arquivo ainda.</small></div>`}</div>
-    <label class="btn pri wup">${mi("upload_file")} Anexar arquivo<input type="file" class="walfile" data-wal="${esc(x.id)}" accept="image/png,image/jpeg,image/gif,image/webp,application/pdf" multiple hidden></label>
-    <p class="hsub" style="margin-top:12px">Dica: escolha “De quem” em cada arquivo para saber qual ingresso é de cada pessoa.</p>
+    <div class="card list0">${W.map((w,i)=>{ const meus=fs.filter(a=>a.who===w);
+      return `<div class="ckrow"><span class="ckav c${i%4}">${esc(w==="Júnior"?"Jr":w[0])}</span><div class="grow"><div class="cknm"><b>${esc(w)}</b><span class="pill ${meus.length?"ok":"pend"}">${meus.length?"Anexado":"Pendente"}</span></div>
+        ${meus.map(a=>{ const j=(x.files||[]).indexOf(a); return `<div class="ckf"><a href="${attUrl(a)}" target="_blank" rel="noopener" data-stop="1">${mi(/pdf/i.test(a.type||"")?"description":"image")}<span>${esc(a.name||"arquivo")}</span></a><button class="ckdel" data-waldel="${esc(x.id)}|${j}" aria-label="Excluir">${mi("delete")}</button></div>`; }).join("")}
+        <label class="ckup">${mi("upload_file")}<span>${meus.length?"Mais":"Anexar"}</span><input type="file" class="walfile" data-wal="${esc(x.id)}" data-who="${esc(w)}" accept="image/png,image/jpeg,image/gif,image/webp,application/pdf" multiple hidden></label></div></div>`;
+    }).join("")}${(()=>{ const sem=fs.filter(a=>!a.who || !W.includes(a.who)); if(!sem.length) return "";
+      return `<div class="ckrow"><span class="ckav nwho">?</span><div class="grow"><div class="cknm"><b>Sem dono</b></div>${sem.map(a=>{ const j=(x.files||[]).indexOf(a); return `<div class="ckf"><a href="${attUrl(a)}" target="_blank" rel="noopener" data-stop="1">${mi(/pdf/i.test(a.type||"")?"description":"image")}<span>${esc(a.name||"arquivo")}</span></a><button class="ckdel" data-waldel="${esc(x.id)}|${j}" aria-label="Excluir">${mi("delete")}</button></div>`; }).join("")}</div></div>`; })()}</div>
+    <p class="hsub" style="margin-top:12px">Cada arquivo fica na pessoa certa: anexe o ingresso de cada viajante na linha dele.</p>
   </div>`;
 }
 function walForm(id){
@@ -3161,9 +3162,10 @@ function walMigrate(){
 }
 setInterval(walMigrate, 4000);
 document.addEventListener("click", ev=>{
-  const el=ev.target.closest("[data-walopen],[data-walclose],[data-walf],[data-walitem],[data-waladd],[data-waledit],[data-waldel],[data-walused],[data-walgo]"); if(!el) return;
+  const el=ev.target.closest("[data-walopen],[data-walclose],[data-walf],[data-walitem],[data-waladd],[data-walcheckin],[data-waledit],[data-waldel],[data-walused],[data-walgo]"); if(!el) return;
   const ds=el.dataset;
   if (ds.walopen) return openWal();
+  if (ds.walcheckin) return openCk();
   if (ds.walgo) return openWal(ds.walgo);
   if (ds.walclose) return closeWal();
   if (ds.walf){ walFilter=ds.walf; return renderWal(); }
@@ -3176,7 +3178,6 @@ document.addEventListener("click", ev=>{
 });
 document.addEventListener("change", async ev=>{
   const t=ev.target;
-  if (t.dataset && t.dataset.walwho){ const [id,j]=t.dataset.walwho.split("|"); mutate("wallet", arr=>{ const x=arr.find(y=>y.id===id); if(x&&x.files[+j]) x.files[+j].who=t.value||undefined; }); renderWal(); return; }
   if (!t.classList || !t.classList.contains("walfile")) return;
   const id=t.dataset.wal, files=[...t.files]; t.value="";
   let assets=null; try { assets = sbAssets; } catch(e){}
@@ -3185,7 +3186,7 @@ document.addEventListener("change", async ev=>{
     const type = f.type || (/\.pdf$/i.test(f.name)?"application/pdf":/\.png$/i.test(f.name)?"image/png":/\.jpe?g$/i.test(f.name)?"image/jpeg":"");
     if (!/^(image\/(png|jpeg|gif|webp)|application\/pdf)$/.test(type)){ toast("Formato não aceito — use JPG, PNG ou PDF"); continue; }
     toast("Enviando "+f.name+"…");
-    try { const r=await assets.upload(f,{type}); mutate("wallet", arr=>{ const x=arr.find(y=>y.id===id); if(x){ x.files=x.files||[]; x.files.push({id:r.id,name:String(f.name).slice(0,120),type:r.contentType||type}); } }); renderWal(); toast("Arquivo anexado ✓"); }
+    try { const r=await assets.upload(f,{type}); mutate("wallet", arr=>{ const x=arr.find(y=>y.id===id); if(x){ x.files=x.files||[]; x.files.push({id:r.id,name:String(f.name).slice(0,120),type:r.contentType||type,who:t.dataset.who||undefined}); } }); renderWal(); toast("Arquivo anexado ✓"); }
     catch(e){ toast("Não foi possível enviar"); }
   }
 });
