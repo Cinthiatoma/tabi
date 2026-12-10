@@ -1255,10 +1255,10 @@ nav.tabs button .mi{width:22px;height:22px}
 nav.tabs button .tl{line-height:1.15}
 /* 2026-12-10: total previsto das compras no cabeçalho da lista */
 .ctot{grid-template-columns:1.5fr 1fr 1fr;padding:12px 4px;margin:0 0 6px}
-.ctot b{font-size:var(--t-lg)}
+.ctot b{font-size:var(--t-xl)}
 /* 2026-12-10: valor das compras como coluna à direita e total por pessoa */
-.cval{margin-left:auto;font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--on-surface)}
-.cpv{font-size:12px;font-weight:600;color:var(--on-surface-v);font-variant-numeric:tabular-nums}
+.cval{margin-left:auto;font-size:13px;font-weight:400;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--on-surface)}
+.cpv{font-size:13px;font-weight:700;color:var(--on-surface);font-variant-numeric:tabular-nums}
 /* 2026-12-10: Despesas · topo enxuto, faixa de pagamentos recolhível e aba Categorias */
 .hero{display:flex;align-items:baseline;gap:8px;margin:2px 0 8px}
 .hero b{font-size:clamp(24px,7vw,30px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -1319,7 +1319,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796924456";
+const APP_VER="1796924767";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -2574,7 +2574,6 @@ function renderInicio(){
     <div class="h2">Pendências urgentes <span class="chipn acc">${urg.length}</span><span class="sp"></span><button class="linkbtn seeall rnd" data-tab="pendencias" data-lm="pend" aria-label="Ver todas" title="Ver todas">${mi("arrow_forward")}</button></div>
     <div class="hsub">Importantes (★) primeiro, depois por prazo mais próximo.</div>
     <div class="card list0">${urg.length ? urg.map(x=>`<div class="urow" data-task="${esc(x.id)}"><button class="cbox" data-taskchk="${esc(x.id)}" aria-label="Concluir"></button><div class="grow"><div class="ut">${x.imp?`<span class="stari">${mi("star")}</span> `:""}${esc(x.t)}</div>${x.note?`<div class="un">${esc(x.note.split("\n")[0]).slice(0,110)}</div>`:""}</div>${dueLbl(x)}</div>`).join("") : `<div class="muted" style="padding:12px">Nada pendente. 🎉</div>`}</div>
-    <button class="card shortcut" data-tab="hoteis"><span class="sc-ic">${mi("confirmation_number")}</span><span class="grow"><b>Reservas e comprovantes</b><small>${hs.length} hotéis, ${get("flights").length} voos e trens · ${[...hs,...get("flights")].filter(x=>(x.anexos||[]).length).length} com comprovante</small></span><span class="muted">${mi("chevron_right")}</span></button>
     <button class="card shortcut" data-offline="1"><span class="sc-ic">${mi("download")}</span><span class="grow"><b>Baixar cópia offline</b><small>PDF com roteiro, reservas e pendências</small></span><span class="muted">${mi("chevron_right")}</span></button>
 `;
   const now = document.querySelector("#routeStrip .stop.now"); if (now) now.scrollIntoView({inline:"center",block:"nearest"});
@@ -3063,9 +3062,9 @@ function walItems(){
     .sort((a,b)=>((a.d||"9999")+(a.h||"")).localeCompare((b.d||"9999")+(b.h||"")));
 }
 function walCard(){
-  const td=iso(today()), it=walItems(), hoje=it.filter(x=>x.d===td), next=it.find(x=>(x.d||"9999")>td);
-  const sub = hoje.length ? `<small class="ok" style="color:var(--accent);font-weight:600">Hoje: ${esc(hoje.map(x=>x.t).join(", "))}</small>` : next ? `<small>Próximo: ${esc(WAL_T[next.kind][0])} · ${ddmm(next.d)}</small>` : "";
-  return `<button class="kcard ckcard" data-walopen="1"><span class="kl">Carteira <i class="ki">${mi("confirmation_number")}</i></span><b>Ingressos e embarques</b>${sub}</button>`;
+  const td=iso(today()), it=walItems(), hoje=it.filter(x=>x.d===td);
+  const sub = hoje.length ? `<small class="ok" style="color:var(--accent);font-weight:600">Hoje: ${esc(hoje.map(x=>x.t).join(", "))}</small>` : "";
+  return `<button class="kcard ckcard" data-walopen="1"><span class="kl">Carteira <i class="ki">${mi("confirmation_number")}</i></span><b>Check-in e ingressos</b>${sub}</button>`;
 }
 function openWal(sel){ walOpen=true; walSel=sel||null; document.body.classList.add("noscroll"); $("#walPage").classList.add("open"); renderWal(); $("#walPage").scrollTop=0; }
 function closeWal(){ if(walSel){ walSel=null; renderWal(); return; } walOpen=false; document.body.classList.remove("noscroll"); $("#walPage").classList.remove("open"); render(); }
@@ -3364,7 +3363,7 @@ document.addEventListener("click", ev=>{
     const t = get("tasks").flatMap(g=>g.items).find(x=>x.id===ds.task); if(!t) return;
     state.done[t.id] = !isDone(t); save(); renderPendencias(); toast(state.done[t.id]?"Concluída ✓":"Reaberta"); return;
   }
-  if (ds.pack && !ev.target.closest(".box") && ev.target.closest(".lbl")) return packForm(ds.pack);
+  if (ds.pack && !ev.target.closest(".box")) return packForm(ds.pack);
   if (ds.pack){ state.malas[ds.pack] = !isPacked(ds.pack); save(); renderPendencias(); toast(state.malas[ds.pack]?"Na mala ✓":"Removido da mala"); return; }
   if (ds.pay){
     const e = get("expenses").find(x=>x.id===ds.pay); if(!e) return;
