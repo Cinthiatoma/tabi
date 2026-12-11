@@ -1353,7 +1353,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796998334";
+const APP_VER="1796998487";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -1825,6 +1825,7 @@ function taskForm(id, focusDue){
     {k:"t", label:"Pendência", type:"textarea", value:item?item.t:"", req:true, cls:"short"},
     {type:"row", fields:[{k:"due", label:"Prazo", type:"date", value:item?item.due:""},{k:"resp", label:"Responsável", value:item?item.resp||"":"", list:people(), ph:"Opcional"}]},
     {k:"g", label:"Categoria", value:grp, list:groups},
+    {k:"bloq", label:"Bloqueio (precisa disto antes)", type:"select", options:[["","—"],...get("tasks").flatMap(g=>g.items).filter(x=>x.id!==id).map(x=>[x.id,(isDone(x)?"✓ ":"")+String(x.t).slice(0,60)])], value:item?item.bloq||"":""},
     {type:"toggles", fields:[{k:"imp", label:"★ Importante", value:item?!!item.imp:false},{k:"done", label:"✓ Concluída", value:item?isDone(item):false}]},
     {k:"note", label:"Observação", type:"textarea", value:item?item.note:"", ph:"Opcional", cls:"short"},
     ...(item?[{type:"sec", label:"Transformar em"},
@@ -1838,7 +1839,7 @@ function taskForm(id, focusDue){
     const g = v.g || "Outros", nid = id || newId("t-");
     mutate("tasks", arr=>{
       let old=null, og=null, oi=-1; arr.forEach(gr=>{ const i=gr.items.findIndex(x=>x.id===nid); if(i>=0){ old=gr.items.splice(i,1)[0]; og=gr; oi=i; } });
-      const it = Object.assign(old||{id:nid}, {t:v.t, due:v.due||undefined, note:v.note||undefined, link:undefined, imp:v.imp||undefined, resp:v.resp||undefined});
+      const it = Object.assign(old||{id:nid}, {t:v.t, due:v.due||undefined, note:v.note||undefined, link:undefined, imp:v.imp||undefined, resp:v.resp||undefined, bloq:v.bloq||undefined});
       let gr = arr.find(x=>x.g.toLowerCase()===g.toLowerCase()); if(!gr){ gr={g, items:[]}; arr.push(gr); }
       if (gr===og) gr.items.splice(oi,0,it); else gr.items.push(it);
       for (let i=arr.length-1;i>=0;i--) if(!arr[i].items.length) arr.splice(i,1);
@@ -2962,9 +2963,12 @@ let doneOpen = false;
 const dm = s => +s.slice(8,10)+"/"+(+s.slice(5,7));
 function agendaRows(items){
   const br = x => x.slice(8,10)+"/"+x.slice(5,7)+"/"+x.slice(0,4);
+  const todas = get("tasks").flatMap(g=>g.items);
   return items.map(o=>{ const x=o.x, dn=isDone(x), n=okDate(x.due)?daysUntil(x.due):null;
     const pz = okDate(x.due) ? `<span class="${!dn&&n<=7?"bad":""}">${!dn&&n===0?"Hoje":!dn&&n<0?"Atrasada":"Prazo"} · ${br(x.due)}</span>` : `<span>Sem prazo</span>`;
-    return `<div class="prow2 check aitem ${dn?"done":""}" data-task="${esc(x.id)}"><div class="box">${dn?"✓":""}</div><div class="grow"><div class="pt">${esc(x.t)}${dn?"":`<span class="excl" aria-label="Pendente">!</span>`}</div><div class="ps">${pz}${x.resp?` · ${esc(x.resp)}`:""}</div></div><button class="star ${x.imp?"on":""}" data-star="${esc(x.id)}" aria-label="Importante">${mi(x.imp?"star":"star_border")}</button></div>`; }).join("");
+    const bl = x.bloq ? todas.find(y=>y.id===x.bloq) : null;
+    const blTxt = bl && !isDone(bl) ? ` · 🔒 ${esc(String(bl.t).slice(0,40))}` : "";
+    return `<div class="prow2 check aitem ${dn?"done":""}" data-task="${esc(x.id)}"><div class="box">${dn?"✓":""}</div><div class="grow"><div class="pt">${esc(x.t)}${dn?"":`<span class="excl" aria-label="Pendente">!</span>`}</div><div class="ps">${pz}${x.resp?` · ${esc(x.resp)}`:""}${blTxt}</div></div><button class="star ${x.imp?"on":""}" data-star="${esc(x.id)}" aria-label="Importante">${mi(x.imp?"star":"star_border")}</button></div>`; }).join("");
 }
 function payAgenda(){
   const due = get("expenses").filter(e=>!isPaid(e) && okDate(e.vence)).sort((a,b)=>a.vence.localeCompare(b.vence));
@@ -3336,7 +3340,9 @@ document.addEventListener("click", ev=>{
   if (ds.offline) return downloadOffline();
   if (ds.jopen && !ev.target.closest(".pill")){ jOpen[ds.jopen]=!jOpen[ds.jopen]; return renderHoteis(); }
   if (ds.estopen){ estOpen[ds.estopen]=!estOpen[ds.estopen]; return renderGastos(); }
-  if (ds.taskchk){ const x=get("tasks").flatMap(g=>g.items).find(y=>y.id===ds.taskchk); if(x){ state.done[x.id]=!isDone(x); save(); render(); toast(isDone(x)?"Concluída ✓":"Reaberta"); } return; }
+  function bloqueioDe(t){ if(!t||!t.bloq) return null; const bl=get("tasks").flatMap(g=>g.items).find(y=>y.id===t.bloq); return bl && !isDone(bl) ? bl : null; }
+function podeConcluir(t){ const bl=bloqueioDe(t); return !bl || confirm("Esta pendência está bloqueada por “"+bl.t+"”. Concluir mesmo assim?"); }
+if (ds.taskchk){ const x=get("tasks").flatMap(g=>g.items).find(y=>y.id===ds.taskchk); if(x){ if(!isDone(x) && !podeConcluir(x)) return; state.done[x.id]=!isDone(x); save(); render(); toast(isDone(x)?"Concluída ✓":"Reaberta"); } return; }
   if (ds.guiacity){ roteiroMode="comida"; foodCity=ds.guiacity; renderRoteiro(); renderHeader(); window.scrollTo(0,0); return; }
   if (ds.rmode){ roteiroMode=ds.rmode; if(current!=="roteiro") return go("roteiro"); renderRoteiro(); renderHeader(); window.scrollTo(0,0); return; }
   if (ds.actdone){ state.done[ds.actdone]=!state.done[ds.actdone]; if(!state.done[ds.actdone]) delete state.done[ds.actdone]; save(); return renderRoteiro(); }
@@ -3435,6 +3441,7 @@ document.addEventListener("click", ev=>{
   if (ds.task){
     if (!ev.target.closest(".box")){ if (ev.target.closest(".lbl,.grow")) return taskForm(ds.task); return; } // conclui só na caixinha; texto abre a edição
     const t = get("tasks").flatMap(g=>g.items).find(x=>x.id===ds.task); if(!t) return;
+    if (!isDone(t) && !podeConcluir(t)) return;
     state.done[t.id] = !isDone(t); save(); renderPendencias(); toast(state.done[t.id]?"Concluída ✓":"Reaberta"); return;
   }
   if (ds.pack && !ev.target.closest(".box")) return packForm(ds.pack);
