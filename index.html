@@ -1165,6 +1165,11 @@ body.noscroll{overflow:hidden}
 .clanc .mi{width:15px;height:15px}
 .cexp{display:flex!important;align-items:center;gap:4px;color:var(--secondary)!important}.cexp .mi{width:14px;height:14px}
 .fbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px}.fbtn .mi{width:18px;height:18px}
+/* 2026-12-10: botões de transformar em uma linha */
+.fbtnrow{display:flex;gap:6px;margin-top:10px}
+.fbtnrow .fbtn{flex:1 1 0;min-width:0;margin-top:0;padding:8px 4px;font-size:12px;gap:4px}
+.fbtnrow .fbtn .mi{width:16px;height:16px;flex:0 0 16px}
+.fbtnrow .fbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rspbox{padding:0 12px!important}
 .rspbox>summary.rsph{font-size:17px!important;font-weight:600;padding:12px 0!important;margin:0!important}
 .rspbox .chev .mi{width:18px;height:18px}
@@ -1305,7 +1310,8 @@ nav.tabs button .tl{line-height:1.15}
   body.printing #printOffline nav{display:none}
 }
 /* 2026-12-10: item da mala com seta, indicando que abre para editar */
-.check .chev{flex:0 0 auto;align-self:center;color:var(--muted);display:inline-flex}
+/* 2026-12-10: marcador de pendência aberta */
+.excl{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--accent-c);color:var(--on-accent-c);font-size:11px;font-weight:800;line-height:1;margin-left:6px;vertical-align:1px;flex:0 0 16px}
 /* 2026-12-10: botão de editar o dia no roteiro mais visível */
 .dayhead .icobtn{background:var(--primary);border-color:var(--primary)}
 .dayhead .icobtn .mi{color:#fff;fill:#fff}
@@ -1347,7 +1353,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1796940680";
+const APP_VER="1796998334";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -1723,6 +1729,7 @@ function openForm(cfg){
     if (fl.type==="hint") return `<div class="hint">${esc(fl.text)}</div>`;
     if (fl.type==="when") return whenField(fl);
     if (fl.type==="btn") return `<button type="button" class="btn ghost fbtn" data-${fl.act}="${esc(fl.id)}">${mi(fl.icon||"payments")} ${esc(fl.label)}</button>`;
+    if (fl.type==="btnrow") return `<div class="fbtnrow">${fl.fields.map(b=>`<button type="button" class="btn ghost fbtn" data-${b.act}="${esc(b.id)}">${mi(b.icon||"payments")}<span>${esc(b.label)}</span></button>`).join("")}</div>`;
     if (fl.type==="sec") return `<div class="fsec">${esc(fl.label)}</div>`;
     if (fl.type==="toggles") return `<div class="tgl-row">${fl.fields.map(t=>`<label class="tgl"><input type="checkbox" name="${t.k}" ${t.value?"checked":""}><span>${esc(t.label)}</span></label>`).join("")}</div>`;
     return field(fl);
@@ -1821,9 +1828,11 @@ function taskForm(id, focusDue){
     {type:"toggles", fields:[{k:"imp", label:"★ Importante", value:item?!!item.imp:false},{k:"done", label:"✓ Concluída", value:item?isDone(item):false}]},
     {k:"note", label:"Observação", type:"textarea", value:item?item.note:"", ph:"Opcional", cls:"short"},
     ...(item?[{type:"sec", label:"Transformar em"},
-      {type:"btn", label:"Despesa", icon:"payments", act:"taskexp", id:item.id},
-      {type:"btn", label:"Reserva de hospedagem", icon:"hotel", act:"taskhotel", id:item.id},
-      {type:"btn", label:"Item do roteiro", icon:"route", act:"taskday", id:item.id}]:[])
+      {type:"btnrow", fields:[
+        {label:"Despesa", icon:"payments", act:"taskexp", id:item.id},
+        {label:"Reserva", icon:"hotel", act:"taskhotel", id:item.id},
+        {label:"Roteiro", icon:"route", act:"taskday", id:item.id}
+      ]}]:[])
   ], onSave:v=>{
     if (!v.t) return "Escreva a pendência";
     const g = v.g || "Outros", nid = id || newId("t-");
@@ -2955,7 +2964,7 @@ function agendaRows(items){
   const br = x => x.slice(8,10)+"/"+x.slice(5,7)+"/"+x.slice(0,4);
   return items.map(o=>{ const x=o.x, dn=isDone(x), n=okDate(x.due)?daysUntil(x.due):null;
     const pz = okDate(x.due) ? `<span class="${!dn&&n<=7?"bad":""}">${!dn&&n===0?"Hoje":!dn&&n<0?"Atrasada":"Prazo"} · ${br(x.due)}</span>` : `<span>Sem prazo</span>`;
-    return `<div class="prow2 check aitem ${dn?"done":""}" data-task="${esc(x.id)}"><div class="box">${dn?"✓":""}</div><div class="grow"><div class="pt">${esc(x.t)}</div><div class="ps">${pz}${x.resp?` · ${esc(x.resp)}`:""}</div></div><button class="star ${x.imp?"on":""}" data-star="${esc(x.id)}" aria-label="Importante">${mi(x.imp?"star":"star_border")}</button></div>`; }).join("");
+    return `<div class="prow2 check aitem ${dn?"done":""}" data-task="${esc(x.id)}"><div class="box">${dn?"✓":""}</div><div class="grow"><div class="pt">${esc(x.t)}${dn?"":`<span class="excl" aria-label="Pendente">!</span>`}</div><div class="ps">${pz}${x.resp?` · ${esc(x.resp)}`:""}</div></div><button class="star ${x.imp?"on":""}" data-star="${esc(x.id)}" aria-label="Importante">${mi(x.imp?"star":"star_border")}</button></div>`; }).join("");
 }
 function payAgenda(){
   const due = get("expenses").filter(e=>!isPaid(e) && okDate(e.vence)).sort((a,b)=>a.vence.localeCompare(b.vence));
