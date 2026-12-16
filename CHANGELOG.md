@@ -5,6 +5,7 @@ Entrada nova no topo: `- AAAA-MM-DD · Quem (Claude/OpenCode) · o que mudou`.
 Detalhes completos: `git log`.
 
 ## 2026-12
+- 2026-12-16 · Claude · Boas-vindas com a nova ilustração do caderno (sem login) e Início redesenhado: progresso das pendências com atalhos (Roteiro, Reservas, Despesas, Listas, Carteira, Cópia offline), urgências em cartão rosado e resumo financeiro. Fundo creme (#F9F6F0).
 - 2026-12-16 · OpenCode · Despesas › Detalhes: cada linha simples mostra o status (pago, a pagar ou estimado) ao lado do nome, sem mudar o formato da lista.
 - 2026-12-11 · OpenCode · Pendências: campo "Bloqueio" (uma pendência que precisa ser feita antes), mostrado na lista com 🔒 e aviso ao tentar concluir uma pendência bloqueada.
 - 2026-12-10 · OpenCode · Pendências: botões "Transformar em" em uma linha só (Despesa · Reserva · Roteiro) e marcador "!" em cada pendência aberta.
