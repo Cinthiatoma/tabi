@@ -1346,6 +1346,20 @@ nav.tabs button .tl{line-height:1.15}
 .fin2{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:14px 16px}
 .fin2-r{display:flex;justify-content:space-between;gap:12px}.fin2 small{display:block;font-size:12px;color:var(--muted)}.fin2 b{font-size:18px;color:var(--primary)}.fin2 .r{text-align:right}.fin2 b.ok{color:#0D9488;font-size:16px}
 .fin2-n{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:10px;padding:8px 10px;border-radius:8px;background:#F8FAFC;font-size:12px;color:var(--muted)}.fin2-n .nx{color:var(--warning);font-weight:600}
+
+.hq{margin-top:12px}.hq-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}.hq-fl{width:38px;height:38px;border-radius:9px;background:#fff1ef;display:grid;place-items:center;font-size:20px}
+.hq-h b{display:block;font-size:16px;color:var(--primary)}.hq-h em{font-style:normal;color:#E03E2D}.hq-h small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.ub-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.ub-h>span:first-child{display:flex;align-items:center;gap:6px}.ub-h b{font-size:15px;color:var(--primary)}.ub-h .mi{width:18px;height:18px;color:#E03E2D}.rota2 .ub-h .mi,.fin2 .ub-h .mi{color:#E03E2D}
+.ub-n{background:#E03E2D;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
+.ub2{padding:14px 14px 12px;margin-top:12px}.ub-i{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #F6E4E1;cursor:pointer}.ub-i:first-of-type{border-top:0}
+.ub-ic{width:22px;height:22px;flex:0 0 22px;border-radius:50%;border:1.5px solid #E03E2D;color:#E03E2D;display:grid;place-items:center}.ub-ic .mi{width:13px;height:13px;color:#E03E2D}
+.ub-t{flex:1;font-size:13px;font-weight:500;line-height:1.3;color:var(--on-surface)}
+.ub-all{width:100%;margin-top:8px;padding:10px;border:1px solid #FADAD6;border-radius:10px;background:#fff;color:var(--primary);font:600 13px var(--font);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}.ub-all .mi{width:16px;height:16px;color:var(--primary)}
+.rota2{padding:14px;margin-top:12px}
+.rt2{display:flex;align-items:flex-start;justify-content:space-between;gap:2px;margin:6px 0 10px}.rt2-n{text-align:center;cursor:pointer}.rt2-n b{display:block;font-size:12.5px;color:var(--primary)}.rt2-n small{font-size:11px;color:var(--muted)}.rt2-a{color:#CBD5E1;font-size:12px;margin-top:2px}
+.rt2-b{display:flex;align-items:center;gap:8px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:9px;padding:9px 10px;font-size:12px;font-weight:500}.rt2-b .mi{width:16px;height:16px;color:#D97706;flex:0 0 16px}
+.rt2-bt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.rt2-bt button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px;border:1px solid var(--outline-v);border-radius:10px;background:#F8FAFC;color:var(--primary);font:600 11px var(--font);cursor:pointer}.rt2-bt .mi{width:19px;height:19px;color:var(--primary)}
+.fin2{margin-top:12px}
 </style>
 </head>
 <body>
@@ -1378,7 +1392,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1797462859";
+const APP_VER="1797463075";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -2653,28 +2667,29 @@ function renderInicio(){
   const viajantes = RESP.filter(r=>r!=="Família").length;
   const pctPaid = total ? Math.round(100*paidV/total) : 0;
   const openT = allTasks.filter(x=>!isDone(x)), nUrg = openT.filter(x=>okDate(x.due)&&daysUntil(x.due)<=7).length;
-  const urg = openT.slice().sort((a,b)=>(!!b.imp)-(!!a.imp) || (a.due||"9999").localeCompare(b.due||"9999")).slice(0,4);
+  const urg = openT.slice().sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999") || (!!b.imp)-(!!a.imp)).slice(0,4);
   const dueLbl = x => { if(!okDate(x.due)) return ""; const n=daysUntil(x.due); return `<span class="duep ${n<=7?"u":""}">${n===0?"Hoje":n<0?"Atrasada":dm(x.due)}</span>`; };
+  const hsorted = get("hotels").filter(h=>okDate(h.ini)&&okDate(h.fim)).slice().sort((x,y)=>x.ini.localeCompare(y.ini));
+  const ciMsg = (()=>{ const nowT=Date.now(); const fl=get("flights").slice().sort((x,y)=>((x.d||"")+(x.dep||"")).localeCompare((y.d||"")+(y.dep||"")));
+    for (const f of fl){ const m=/check-in online abre (\d+)h antes/i.exec(f.info||""); if(!m||!okDate(f.d)||!/^\d{1,2}:\d{2}$/.test(f.dep||"")) continue;
+      const dep=new Date(f.d+"T"+f.dep.padStart(5,"0")+":00"); if(dep.getTime()<=nowT) continue; const open=new Date(dep.getTime()-(+m[1])*36e5);
+      return open.getTime()>nowT ? `Check-in online do ${esc(f.num||"voo")} abre em ${ddmm(iso(open))} às ${open.toTimeString().slice(0,5)}` : `Check-in online do ${esc(f.num||"voo")} já está aberto`; } return ""; })();
   $("#v-inicio").innerHTML = `
-    ${(()=>{ const FE=["😐","🙂","😊","😄","🤩","🥳"], TH=[90,60,30,15,7,0], LB=["90d","60d","30d","15d","7d","Embarque"];
-      const tt = (during||toStart<=0) ? 0 : toStart; let now=-1; TH.forEach((x,i)=>{ if(tt<=x) now=i; });
-      const frac = now<0 ? 0 : now>=5 ? 1 : (now + (TH[now]-tt)/(TH[now]-TH[now+1]))/5;
-      return `<button class="card ovrow fcd" data-tab="roteiro"><span class="ovtop"><span class="bigf">${now<0?"🙂":FE[now]}</span><span class="grow"><b>${during?"Viagem em andamento":toStart>0?`Faltam ${toStart} ${toStart===1?"dia":"dias"}`:"Viagem concluída"}</b><small>${ddmm(embark)} → ${ddmmyyyy(lastDay)}</small></span><span class="muted">${mi("chevron_right")}</span></span>
-        <span class="fstrip"><span class="fill" style="width:calc(${(frac*100).toFixed(1)}% - ${(frac*36).toFixed(1)}px)"></span>${FE.map((f,i)=>`<span class="fc ${i<now?"done":i===now?"now":""}">${f}</span>`).join("")}</span>
-        <span class="fl">${LB.map(l=>`<span>${l}</span>`).join("")}</span></button>`; })()}
-    <div class="card hq"><div class="hq-pb"><span style="width:${allTasks.length?Math.round(100*(allTasks.length-openT.length)/allTasks.length):0}%"></span></div>
+    <div class="card hq">
+      <div class="hq-h"><span class="hq-fl">🇯🇵</span><span class="grow"><b>Japão 2027 · <em>${during?"Viagem em andamento":toStart>0?`Faltam ${toStart} ${toStart===1?"dia":"dias"}!`:"Viagem concluída"}</em></b><small>Embarque ${ddmmyyyy(embark)} · Japão ${ddmm(TRIP_START)} → ${ddmmyyyy(lastDay)}</small></span></div>
+      <div class="hq-pb"><span style="width:${allTasks.length?Math.round(100*(allTasks.length-openT.length)/allTasks.length):0}%"></span></div>
       <div class="hq-pl"><span>${allTasks.length-openT.length} de ${allTasks.length} pendências concluídas</span>${nUrg?`<b>${nUrg} urgentes</b>`:`<b class="ok">Em dia</b>`}</div>
-      <div class="hq-t">${[["calendar_month","Roteiro",'data-tab="roteiro"'],["confirmation_number","Reservas",'data-tab="hoteis"'],["payments","Despesas",'data-tab="gastos"'],["checklist","Listas",'data-tab="pendencias" data-lm="pend"'],["wallet","Carteira",'data-walopen="1"'],["download","Cópia offline",'data-offline="1"']].map(([i,l,d])=>`<button class="hq-b" ${d}>${mi(i)}<span>${l}</span></button>`).join("")}</div></div>
+      <div class="hq-t">${[["calendar_month","Roteiro",'data-tab="roteiro"'],["confirmation_number","Reservas",'data-tab="hoteis"'],["payments","Despesas",'data-tab="gastos"'],["checklist","Listas",'data-tab="pendencias" data-lm="pend"'],["wallet","Carteira",'data-walopen="1"'],["download","Cópia offline",'data-offline="1"']].map(([i,l,d])=>`<button class="hq-b" ${d}>${mi(i)}<span>${l}</span></button>`).join("")}</div>
+    </div>
     ${hero}
-    <div class="h2">Resumo da rota <span class="chipn">${Math.round(nights)} noites</span><span class="sp"></span><button class="linkbtn seeall rnd" data-tab="roteiro" aria-label="Ver roteiro" title="Ver roteiro">${mi("arrow_forward")}</button></div>
-    <div class="card routewrap"><div class="route" id="routeStrip">
-      ${stops.map(([c,dd,ic,a,b],k)=>`<div class="stop ${t>=a&&t<=b?"now":""}" data-gocity="${a}"><div class="dot">${mi(c==="Tóquio"&&k===stops.length-1&&k>0?"shopping_bag":(CITY_MI[c]||"place"))}</div><b>${esc(c)}</b><span>${dd}</span></div>`).join("")}
-    </div></div>
-    <div class="h2">Pendências urgentes <span class="chipn acc">${urg.length}</span><span class="sp"></span><button class="linkbtn seeall rnd" data-tab="pendencias" data-lm="pend" aria-label="Ver todas" title="Ver todas">${mi("arrow_forward")}</button></div>
-    <div class="card list0 urgbox">${urg.length ? urg.map(x=>`<div class="urow" data-task="${esc(x.id)}"><button class="cbox" data-taskchk="${esc(x.id)}" aria-label="Concluir"></button><div class="grow"><div class="ut">${x.imp?`<span class="stari">${mi("star")}</span> `:""}${esc(x.t)}</div>${x.note?`<div class="un">${esc(x.note.split("\n")[0]).slice(0,110)}</div>`:""}</div>${dueLbl(x)}</div>`).join("") : `<div class="muted" style="padding:12px">Nada pendente. 🎉</div>`}</div>
-    ${walCard()}
-    <div class="h2">Resumo financeiro</div>
-    <button class="card fin2" data-tab="gastos">${(()=>{ const nx=exps.filter(e=>!isPaid(e)&&okDate(e.vence)).sort((x,y)=>x.vence.localeCompare(y.vence))[0];
+    <div class="card urgbox ub2"><div class="ub-h"><span>${mi("warning")}<b>Urgências &amp; Alertas</b></span>${nUrg?`<span class="ub-n">${nUrg}</span>`:""}</div>
+      ${urg.length ? urg.map(x=>`<div class="ub-i" data-task="${esc(x.id)}"><span class="ub-ic">${mi("priority_high")}</span><span class="ub-t">${esc(x.t)}</span>${dueLbl(x)}</div>`).join("") : `<div class="muted" style="padding:10px 0">Nada pendente. 🎉</div>`}
+      <button class="ub-all" data-tab="pendencias" data-lm="pend">Ver todas as ${openT.length} pendências em aberto ${mi("arrow_forward")}</button></div>
+    <div class="card rota2"><div class="ub-h"><span>${mi("place")}<b>Resumo da rota</b></span><span class="chipn">${Math.round(nights)} noites</span></div>
+      <div class="rt2" id="routeStrip">${hsorted.map((h,k)=>{ const n=Math.max(0,Math.round((D(h.fim)-D(h.ini))/864e5)); return `${k?`<span class="rt2-a">→</span>`:""}<span class="rt2-n" data-gocity="${h.ini}"><b>${esc(h.cidade)}</b><small>${n} ${n===1?"noite":"noites"}</small></span>`; }).join("")}</div>
+      ${ciMsg?`<div class="rt2-b">${mi("info")}<span>${ciMsg}</span></div>`:""}
+      <div class="rt2-bt"><button data-tab="roteiro">${mi("map")}<span>Ver roteiro</span></button><button data-validate="1">${mi("smart_toy")}<span>Análise IA</span></button><button data-offline="1">${mi("download")}<span>Cópia offline</span></button></div></div>
+    <button class="card fin2" data-tab="gastos"><div class="ub-h"><span>${mi("payments")}<b>Resumo financeiro</b></span></div>${(()=>{ const nx=exps.filter(e=>!isPaid(e)&&okDate(e.vence)).sort((x,y)=>x.vence.localeCompare(y.vence))[0];
       return `<span class="fin2-r"><span><small>Total</small><b>${brl(total)}</b></span><span class="r"><small>Pago (${pctPaid}%)</small><b class="ok">${brl(paidV)}</b></span></span>
       <span class="fin2-n"><span>A pagar: ${brl(total-paidV)}</span>${nx?`<span class="nx">Próximo: ${esc(nx.d)}${nx.yen?` (${esc(jpy(nx.yen))})`:""} em ${ddmm(nx.vence)}</span>`:""}</span>`; })()}</button>
 `;
