@@ -5,6 +5,7 @@ Entrada nova no topo: `- AAAA-MM-DD · Quem (Claude/OpenCode) · o que mudou`.
 Detalhes completos: `git log`.
 
 ## 2026-12
+- 2026-12-30 · Claude · Cabeçalho: logo igual ao da primeira página (palavra "Tabi" com o pingo vermelho no i), no lugar da montanha com o sol; nas outras abas aparece "Tabi · Título".
 - 2026-12-30 · Claude · Listas: campo "Buscar na lista" em Pendências, Compras e Mala (filtra enquanto digita; limpa ao trocar de aba). Roteiro 21–25/01 atualizado direto no banco (Smart Stay Inn, Shinsekai, Solaniwa em 22/01).
 - 2026-12-16 · Claude · Início igual ao modelo: cartão único (contagem, progresso e atalhos), Urgências & Alertas (4 mais atrasadas), Resumo da rota por hospedagem com aviso de check-in online e botões Ver roteiro/Análise IA/Cópia offline, Resumo financeiro. Saíram do Início a contagem com carinhas e o cartão Check-in e ingressos (Carteira segue nos atalhos).
 - 2026-12-16 · Claude · Boas-vindas com a nova ilustração do caderno (sem login) e Início redesenhado: progresso das pendências com atalhos (Roteiro, Reservas, Despesas, Listas, Carteira, Cópia offline), urgências em cartão rosado e resumo financeiro. Fundo creme (#F9F6F0).

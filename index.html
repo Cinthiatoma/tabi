@@ -1360,6 +1360,8 @@ nav.tabs button .tl{line-height:1.15}
 .rt2-b{display:flex;align-items:center;gap:8px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:9px;padding:9px 10px;font-size:12px;font-weight:500}.rt2-b .mi{width:16px;height:16px;color:#D97706;flex:0 0 16px}
 .rt2-bt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.rt2-bt button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px;border:1px solid var(--outline-v);border-radius:10px;background:#F8FAFC;color:var(--primary);font:600 11px var(--font);cursor:pointer}.rt2-bt .mi{width:19px;height:19px;color:var(--primary)}
 .fin2{margin-top:12px}
+header h1 .hwm{font-size:1.3em;letter-spacing:-.04em;line-height:1;margin-right:2px;color:#fff;vertical-align:-1px}header h1 .hwm .wmi i{background:#E03E2D;top:.1em}header h1 .hsep{opacity:.55;margin:0 7px 0 5px;font-weight:400}
+@media (max-width:340px){header h1 .hwm{font-size:1.1em}header h1 .hsep{margin:0 5px 0 3px}}
 </style>
 </head>
 <body>
@@ -1392,7 +1394,7 @@ nav.tabs button .tl{line-height:1.15}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1798679734";
+const APP_VER="1798680341";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -2697,6 +2699,7 @@ function renderInicio(){
 }
 
 const ddmmyyyy = s => okDate(s) ? s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4) : "";
+const HWM = `<span class="wm hwm">Tab<span class="wmi">ı<i></i></span></span>`;
 const TABI_LOGO = `<svg class="tlogo" viewBox="0 8 100 80" aria-hidden="true"><defs><clipPath id="tlc"><rect x="0" y="0" width="100" height="86"/></clipPath></defs>
 <g clip-path="url(#tlc)">
 <circle cx="50" cy="41" r="32" fill="#C84B31"/>
@@ -3152,7 +3155,7 @@ function foodCityForm(cid){
 function renderHeader(){
   const T = {inicio:"Japão 2027", roteiro: roteiroMode==="comida"?"Guia Gastronômico":"Roteiro dia a dia", hoteis:"Reservas",
     gastos: "Despesas", pendencias:"Listas"};
-  const h=$("#htitle"); if(h){ if (current==="inicio") h.innerHTML = `${TABI_LOGO}<span class="brand"><span class="wm">Tab<span class="wmi">ı<i></i></span></span></span><span class="trip">Japão 2027</span>`; else h.innerHTML = TABI_LOGO + (current==="roteiro"&&roteiroMode==="comida" ? `<span class="htt lgt">Guia Gastronômico</span><span class="htt sht">Guia</span>` : `<span class="htt">${esc(T[current]||"")}</span>`); h.classList.toggle("tap", current==="inicio"); h.title = current==="inicio"?"Abrir boas-vindas":""; }
+  const h=$("#htitle"); if(h){ if (current==="inicio") h.innerHTML = `${HWM}<span class="trip">Japão 2027</span>`; else h.innerHTML = HWM + `<span class="hsep">·</span>` + (current==="roteiro"&&roteiroMode==="comida" ? `<span class="htt lgt">Guia Gastronômico</span><span class="htt sht">Guia</span>` : `<span class="htt">${esc(T[current]||"")}</span>`); h.classList.toggle("tap", current==="inicio"); h.title = current==="inicio"?"Abrir boas-vindas":""; }
   const allT=get("tasks").flatMap(g=>g.items), fl=get("flights");
   const emb = fl.map(f=>f.d).filter(okDate).concat([TRIP_START]).sort()[0], dd=daysUntil(emb);
   let a="";
