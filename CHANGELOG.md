@@ -5,6 +5,7 @@ Entrada nova no topo: `- AAAA-MM-DD · Quem (Claude/OpenCode) · o que mudou`.
 Detalhes completos: `git log`.
 
 ## 2026-12
+- 2026-12-30 · Claude · Boas-vindas igual ao modelo com login só visual: logo tabi, caderno sem fundo, campos E-mail/Senha (sem função), "Esqueci minha senha" e "Criar conta da família" apenas ilustrativos, padrão de ondas ao fundo. O botão Entrar abre o app como antes.
 - 2026-12-30 · Claude · Logo "tabi" em minúsculas com o pingo vermelho no i (como no modelo) no cabeçalho e nas boas-vindas.
 - 2026-12-30 · Claude · Cabeçalho: logo igual ao da primeira página (palavra "Tabi" com o pingo vermelho no i), no lugar da montanha com o sol; nas outras abas aparece "Tabi · Título".
 - 2026-12-30 · Claude · Listas: campo "Buscar na lista" em Pendências, Compras e Mala (filtra enquanto digita; limpa ao trocar de aba). Roteiro 21–25/01 atualizado direto no banco (Smart Stay Inn, Shinsekai, Solaniwa em 22/01).
