@@ -1330,7 +1330,7 @@ nav.tabs button .tl{line-height:1.15}
 /* redesign 2026-12-16: boas-vindas e Início */
 .wnew{align-items:center;text-align:center;justify-content:space-between;gap:12px}
 .wn-top{margin-top:18px}.wn-wm{font-size:44px;color:var(--primary);letter-spacing:-.04em;display:block;line-height:1}.wn-top small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
-.wn-wm .wmi i{background:#E03E2D;top:.1em}
+.wn-wm .wmi i{background:#E03E2D;top:-.02em;width:.25em;height:.25em;margin-left:-.125em}
 .wn-img{width:min(240px,62vw);height:auto;border-radius:24px;box-shadow:0 6px 18px rgba(30,41,59,.12)}
 .wn-txt h2{font-size:24px;margin:0 0 6px;color:var(--primary)}.wn-txt p{margin:0 auto;max-width:300px;color:var(--muted);font-size:14px;line-height:1.5}
 .wn-trip{margin-top:12px;font-size:12px;color:var(--primary);font-weight:600}
@@ -1360,7 +1360,7 @@ nav.tabs button .tl{line-height:1.15}
 .rt2-b{display:flex;align-items:center;gap:8px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:9px;padding:9px 10px;font-size:12px;font-weight:500}.rt2-b .mi{width:16px;height:16px;color:#D97706;flex:0 0 16px}
 .rt2-bt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.rt2-bt button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px;border:1px solid var(--outline-v);border-radius:10px;background:#F8FAFC;color:var(--primary);font:600 11px var(--font);cursor:pointer}.rt2-bt .mi{width:19px;height:19px;color:var(--primary)}
 .fin2{margin-top:12px}
-header h1 .hwm{font-size:1.3em;letter-spacing:-.04em;line-height:1;margin-right:2px;color:#fff;vertical-align:-1px}header h1 .hwm .wmi i{background:#E03E2D;top:.1em}header h1 .hsep{opacity:.55;margin:0 7px 0 5px;font-weight:400}
+header h1 .hwm{font-size:1.3em;letter-spacing:-.04em;line-height:1;margin-right:2px;color:#fff;vertical-align:-1px}header h1 .hwm .wmi i{background:#E03E2D;top:0;width:.27em;height:.27em;margin-left:-.135em}header h1 .hsep{opacity:.55;margin:0 7px 0 5px;font-weight:400}
 @media (max-width:340px){header h1 .hwm{font-size:1.1em}header h1 .hsep{margin:0 5px 0 3px}}
 </style>
 </head>
@@ -1394,7 +1394,7 @@ header h1 .hwm{font-size:1.3em;letter-spacing:-.04em;line-height:1;margin-right:
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER="1798680341";
+const APP_VER="1798680387";
 (function(){ let busy=false; async function chk(){ if(busy) return; busy=true; try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.v && j.v!==APP_VER){ if(!document.querySelector("#ov-form.open")) location.reload(); } } }catch(e){} busy=false; } document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") chk(); }); setInterval(chk, 300000); setTimeout(chk, 4000); })();
 /* ===================== DADOS ORIGINAIS (dos PDFs) ===================== */
 const TRIP_START = "2027-01-19", TRIP_END = "2027-02-03";
@@ -2699,7 +2699,7 @@ function renderInicio(){
 }
 
 const ddmmyyyy = s => okDate(s) ? s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4) : "";
-const HWM = `<span class="wm hwm">Tab<span class="wmi">ı<i></i></span></span>`;
+const HWM = `<span class="wm hwm">tab<span class="wmi">ı<i></i></span></span>`;
 const TABI_LOGO = `<svg class="tlogo" viewBox="0 8 100 80" aria-hidden="true"><defs><clipPath id="tlc"><rect x="0" y="0" width="100" height="86"/></clipPath></defs>
 <g clip-path="url(#tlc)">
 <circle cx="50" cy="41" r="32" fill="#C84B31"/>
@@ -3353,7 +3353,7 @@ function renderWelcome(){
   const nights=get("hotels").reduce((a,h)=>a+Math.max(0,(D(h.fim)-D(h.ini))/864e5),0), W=ckWho();
   const cities=[]; days.forEach(d=>{ if(!cities.includes(d.cidade)) cities.push(d.cidade); });
   $("#welPage").innerHTML = `<div class="welwrap wnew">
-    <div class="wn-top"><span class="wm wn-wm">Tab<span class="wmi">ı<i></i></span></span><small>Seu caderno de bordo</small></div>
+    <div class="wn-top"><span class="wm wn-wm">tab<span class="wmi">ı<i></i></span></span><small>Seu caderno de bordo</small></div>
     <img class="wn-img" src="${WEL_IMG}" alt="" width="230" height="230">
     <div class="wn-txt"><h2>Bem-vindo ao tabi</h2><p>Organize roteiros, reservas, despesas e listas da família em um só lugar, mesmo offline.</p>
       <div class="wn-trip">Japão 2027 · ${ddmm(emb)} → ${ddmm(last)} · ${days.length} dias · ${Math.round(nights)} noites</div></div>
